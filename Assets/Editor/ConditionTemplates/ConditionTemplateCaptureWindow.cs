@@ -28,6 +28,22 @@ public sealed class ConditionTemplateCaptureWindow : EditorWindow
         window.ShowUtility();
     }
 
+    [MenuItem("Tools/Scenario/Condition Templates/Create From Selected Step")]
+    private static void OpenFromToolsMenu()
+    {
+        StepBase selectedStep = Selection.activeGameObject != null
+            ? Selection.activeGameObject.GetComponent<StepBase>()
+            : null;
+        Open(selectedStep);
+    }
+
+    [MenuItem("Tools/Scenario/Condition Templates/Create From Selected Step", true)]
+    private static bool ValidateOpenFromToolsMenu()
+    {
+        return Selection.activeGameObject != null &&
+               Selection.activeGameObject.GetComponent<StepBase>() != null;
+    }
+
     [MenuItem("CONTEXT/Step/Create Condition Template...")]
     private static void OpenFromStepContext(MenuCommand command)
     {
@@ -117,7 +133,7 @@ public sealed class ConditionTemplateCaptureWindow : EditorWindow
 }
 
 
-[CustomEditor(typeof(_Core._ScenarioSystem.Component.Step.Step))]
+[CustomEditor(typeof(StepBase), true)]
 public sealed class StepConditionTemplateEditor : OdinEditor
 {
     public override void OnInspectorGUI()
@@ -126,6 +142,6 @@ public sealed class StepConditionTemplateEditor : OdinEditor
         EditorGUILayout.Space();
 
         if (GUILayout.Button("Create Condition Template"))
-            ConditionTemplateCaptureWindow.Open((_Core._ScenarioSystem.Component.Step.Step)target);
+            ConditionTemplateCaptureWindow.Open((StepBase)target);
     }
 }
