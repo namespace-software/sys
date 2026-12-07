@@ -19,6 +19,7 @@ public static class ConditionTemplateTools
             if (!scene.IsValid() || !scene.isLoaded)
                 continue;
 
+            bool sceneChanged = false;
             foreach (GameObject root in scene.GetRootGameObjects())
             {
                 StepBase[] steps = root.GetComponentsInChildren<StepBase>(true);
@@ -52,13 +53,13 @@ public static class ConditionTemplateTools
 
                     EditorUtility.SetDirty(step);
                     updatedSteps++;
+                    sceneChanged = true;
                 }
-
-                EditorSceneManager.MarkSceneDirty(scene);
             }
-        }
 
-        AssetDatabase.SaveAssets();
+            if (sceneChanged)
+                EditorSceneManager.MarkSceneDirty(scene);
+        }
         Debug.Log($"Condition Templates: updated {updatedConditions} conditions in {updatedSteps} steps across loaded scenes.");
     }
 }
