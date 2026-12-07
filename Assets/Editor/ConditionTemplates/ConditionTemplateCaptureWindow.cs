@@ -27,7 +27,7 @@ public sealed class ConditionTemplateCaptureWindow : EditorWindow
         window.ShowUtility();
     }
 
-    [MenuItem("CONTEXT/StepBase/Create Condition Template...")]
+    [MenuItem("CONTEXT/Step/Create Condition Template...")]
     private static void OpenFromStepContext(MenuCommand command)
     {
         Open(command.context as StepBase);
