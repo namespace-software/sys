@@ -63,6 +63,24 @@ public sealed class ConditionTemplate : ScriptableObject
     public EnumMistakeType MistakeType => _mistakeType;
     public int PenaltyPoints => _penaltyPoints;
 
+    /// <summary>Заполняет шаблон общими настройками выбранного Condition.</summary>
+    public void CaptureFrom(ConditionBase condition)
+    {
+        if (condition == null)
+            throw new ArgumentNullException(nameof(condition));
+
+        _serviceType = condition.ServiceType;
+        _mistakeType = condition.mistakeType;
+        _penaltyPoints = condition.penaltyPoints;
+        _startInstructions = Clone(condition.startInstructions);
+        _successInstructions = Clone(condition.successInstructions);
+        _mistakeInstructions = Clone(condition.mistakeInstructions);
+        _activateEffectsAnyway = condition.visualHints != null &&
+                                 condition.visualHints.activateEffectsAnyway;
+        _activateObjectsAnyway = condition.visualHints != null &&
+                                 condition.visualHints.activateObjectsAnyway;
+    }
+
     /// <summary>
     /// Копирует только разрешённые настройки. Ни один объект данных не разделяется
     /// между Condition и ScriptableObject: инструкции клонируются.
