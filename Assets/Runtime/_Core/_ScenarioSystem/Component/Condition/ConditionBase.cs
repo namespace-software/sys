@@ -42,6 +42,28 @@ namespace _Core._ScenarioSystem.Component.Condition
 
         #endregion
 
+        #region Condition Template
+
+        [BoxGroup("Template"), PropertyOrder(-10)]
+        [SerializeField, Tooltip("Необязательный шаблон общих настроек. Применяется перед инициализацией condition.")]
+        private ConditionTemplate _conditionTemplate;
+
+        [BoxGroup("Template"), PropertyOrder(-9)]
+        [SerializeField, EnumToggleButtons, Tooltip("Поля, которые должны оставаться локальными и не перезаписываться шаблоном.")]
+        private ConditionTemplateOverride _templateOverrides;
+
+        public ConditionTemplate ConditionTemplate => _conditionTemplate;
+        public ConditionTemplateOverride TemplateOverrides => _templateOverrides;
+
+        /// <summary>Применяет настройки шаблона, не затрагивая локальные ссылки и runtime-состояние.</summary>
+        public void ApplyConditionTemplate()
+        {
+            if (_conditionTemplate != null)
+                _conditionTemplate.ApplyTo(this, _templateOverrides);
+        }
+
+        #endregion
+
         #region General
 
         [Tooltip("Установить true, если данное действие не должно быть включено в отчет\n" +
@@ -177,6 +199,7 @@ namespace _Core._ScenarioSystem.Component.Condition
         /// <returns></returns>
         public void InitCondition(StepBase step, bool withHints)
         {
+            ApplyConditionTemplate();
             TryToFixEmptyInstructions();
 
             parentStep = step;
