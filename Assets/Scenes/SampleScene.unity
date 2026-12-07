@@ -119,6 +119,89 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &325887681
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 325887682}
+  - component: {fileID: 325887683}
+  m_Layer: 0
+  m_Name: Step
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &325887682
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 325887681}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5698995984730621968}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &325887683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 325887681}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7842810e477ed654e94a214f5023ca72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_Core._ScenarioSystem.Component.Step.Step
+  _serviceType: 0
+  _stepIndex: 0
+  _stepName: 
+  _isStepOrderRequired: 0
+  startInstructions:
+    instructionClip: {fileID: 0}
+    instructionText: 
+    instructionPlayDelay: 0
+  OnStepInit:
+    m_PersistentCalls:
+      m_Calls: []
+  OnStepReset:
+    m_PersistentCalls:
+      m_Calls: []
+  OnStepResolved:
+    m_PersistentCalls:
+      m_Calls: []
+  conditionsInitType: 1
+  IsInitTypeOverrideSimultaneously: 0
+  IsConditionOrderRequired: 0
+  conditions: []
+  successInstructions:
+    instructionClip: {fileID: 0}
+    instructionText: 
+    instructionPlayDelay: 0
+  mistakeInstructions:
+    instructionClip: {fileID: 0}
+    instructionText: 
+    instructionPlayDelay: 0
+  _state: 0
+  _isStartEventsCompleted: 0
+  _isRelateConditionsReached: 0
+  _isCompleted: 0
+  _isFailed: 0
+  isSkipped: 0
+  isUsed: 0
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -2038,23 +2121,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 29e720fb112fd874994a71aae9237615, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Alex.Sound.SoundLogic
---- !u!1 &2070269053461395342
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 6869765251372140842}
-  - component: {fileID: 4495912294979240337}
-  m_Layer: 0
-  m_Name: 1.1_InfoStep
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
 --- !u!222 &2092562245868807956
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3791,153 +3857,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &4495912294979240337
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2070269053461395342}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7842810e477ed654e94a214f5023ca72, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Step
-  _serviceType: 1
-  _stepIndex: 1
-  _stepName: "\u0418\u043D\u0444\u043E\u0440\u043C\u0430\u0446\u0438\u043E\u043D\u043D\u044B\u0439
-    \u0448\u0430\u0433"
-  _isStepOrderRequired: 0
-  startInstructions:
-    instructionClip: {fileID: 8300000, guid: 818426143d491d543ac31fb3f2e18df6, type: 3}
-    instructionText: "\u0412 \u044D\u0442\u043E\u043C \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0438
-      \u0432\u0430\u043C \u043F\u0440\u0435\u0434\u0441\u0442\u043E\u0438\u0442 \u043E\u0437\u043D\u0430\u043A\u043E\u043C\u0438\u0442\u044C\u0441\u044F
-      \u0441 \u0441\u0438\u0441\u0442\u0435\u043C\u043E\u0439 \u0441\u0446\u0435\u043D\u0430\u0440\u0438\u0435\u0432!"
-    instructionPlayDelay: 0
-  OnStepInit:
-    m_PersistentCalls:
-      m_Calls: []
-  OnStepReset:
-    m_PersistentCalls:
-      m_Calls: []
-  OnStepResolved:
-    m_PersistentCalls:
-      m_Calls: []
-  conditionsInitType: 1
-  IsInitTypeOverrideSimultaneously: 0
-  IsConditionOrderRequired: 0
-  conditions:
-  - rid: 4122531399411171541
-  - rid: 4122531399411171365
-  successInstructions:
-    instructionClip: {fileID: 8300000, guid: 5dcd9787aaff7ed4ba8eded7a133f586, type: 3}
-    instructionText: "\u041F\u043E\u0437\u0434\u0440\u0430\u0432\u043B\u044F\u044E!"
-    instructionPlayDelay: 0
-  mistakeInstructions:
-    instructionClip: {fileID: 0}
-    instructionText: 
-    instructionPlayDelay: 0
-  _state: 0
-  _isStartEventsCompleted: 0
-  _isRelateConditionsReached: 0
-  _isCompleted: 0
-  _isFailed: 0
-  isSkipped: 0
-  isUsed: 0
-  references:
-    version: 2
-    RefIds:
-    - rid: 4122531399411171365
-      type: {class: ButtonCondition, ns: , asm: Assembly-CSharp}
-      data:
-        ExcludeFromReport: 0
-        _serviceType: 0
-        mistakeType: 0
-        penaltyPoints: 0
-        hasDependencies: 0
-        _dependingConditions: []
-        startInstructions:
-          instructionClip: {fileID: 0}
-          instructionText: "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 \u043A\u043D\u043E\u043F\u043A\u0443"
-          instructionRepeatDelay: 30
-        visualHints:
-          highlightEffects: []
-          activateEffectsAnyway: 0
-          gameObjects: []
-          activateObjectsAnyway: 0
-        OnConditionInitialized:
-          m_PersistentCalls:
-            m_Calls: []
-        OnConditionResolved:
-          m_PersistentCalls:
-            m_Calls: []
-        OnResolved:
-          m_PersistentCalls:
-            m_Calls: []
-        successInstructions:
-          instructionClip: {fileID: 0}
-          instructionText: 
-        mistakeInstructions:
-          instructionClip: {fileID: 0}
-          instructionText: 
-        _state: 0
-        parentStep: {fileID: 0}
-        initiated: 0
-        isConditionReached: 0
-        closed: 0
-        skipped: 0
-        isUsed: 0
-        isPermanent: 0
-        _button: {fileID: 4546945150124081228}
-        _isEnableOnStart: 0
-        _isDisableOnEnd: 0
-        _isEnableComponentOnStart: 0
-        _isDisableComponentOnEnd: 0
-    - rid: 4122531399411171541
-      type: {class: DistanceInspectCondition, ns: , asm: Assembly-CSharp}
-      data:
-        ExcludeFromReport: 0
-        _serviceType: 0
-        mistakeType: 0
-        penaltyPoints: 0
-        hasDependencies: 0
-        _dependingConditions: []
-        startInstructions:
-          instructionClip: {fileID: 0}
-          instructionText: 
-          instructionRepeatDelay: 30
-        visualHints:
-          highlightEffects: []
-          activateEffectsAnyway: 0
-          gameObjects: []
-          activateObjectsAnyway: 0
-        OnConditionInitialized:
-          m_PersistentCalls:
-            m_Calls: []
-        OnConditionResolved:
-          m_PersistentCalls:
-            m_Calls: []
-        OnResolved:
-          m_PersistentCalls:
-            m_Calls: []
-        successInstructions:
-          instructionClip: {fileID: 0}
-          instructionText: 
-        mistakeInstructions:
-          instructionClip: {fileID: 0}
-          instructionText: 
-        _state: 0
-        parentStep: {fileID: 0}
-        initiated: 0
-        isConditionReached: 0
-        closed: 0
-        skipped: 0
-        isUsed: 0
-        isPermanent: 0
-        _hVR_InteractionHelper: {fileID: 0}
-        _indicatorUI: {fileID: 0}
-        _hvr_ObjectPointer: {fileID: 0}
-        _inspectTime: 1
 --- !u!114 &4531290736470927126
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5054,7 +4973,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 6869765251372140842}
+  - {fileID: 325887682}
   m_Father: {fileID: 6618132593747866456}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &5751628712113457811
@@ -6044,21 +5963,6 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
---- !u!4 &6869765251372140842
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2070269053461395342}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 5698995984730621968}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!222 &6891432555244027174
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -7061,19 +6965,41 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::_Core._ScenarioSystem.Module.Initialization.InitializationSystem
   _startInstructions:
-    rid: -2
+    rid: 3724458370958884907
   _education:
-    rid: -2
+    rid: 3724458370958884908
   _training:
-    rid: -2
+    rid: 3724458370958884909
   _examination:
-    rid: -2
+    rid: 3724458370958884910
   _isFastStart: 0
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
+    - rid: 3724458370958884907
+      type: {class: InstructionDataCondition, ns: , asm: Assembly-CSharp}
+      data:
+        instructionClip: {fileID: 0}
+        instructionText: 
+        instructionRepeatDelay: 30
+    - rid: 3724458370958884908
+      type: {class: InstructionDataCondition, ns: , asm: Assembly-CSharp}
+      data:
+        instructionClip: {fileID: 0}
+        instructionText: 
+        instructionRepeatDelay: 30
+    - rid: 3724458370958884909
+      type: {class: InstructionDataCondition, ns: , asm: Assembly-CSharp}
+      data:
+        instructionClip: {fileID: 0}
+        instructionText: 
+        instructionRepeatDelay: 30
+    - rid: 3724458370958884910
+      type: {class: InstructionDataCondition, ns: , asm: Assembly-CSharp}
+      data:
+        instructionClip: {fileID: 0}
+        instructionText: 
+        instructionRepeatDelay: 30
 --- !u!224 &8421623494835939925
 RectTransform:
   m_ObjectHideFlags: 0
