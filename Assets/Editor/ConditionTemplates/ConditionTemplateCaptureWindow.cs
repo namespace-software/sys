@@ -2,6 +2,7 @@ using _Core._ScenarioSystem.Component.Condition;
 using _Core._ScenarioSystem.Component.Step;
 using UnityEditor;
 using UnityEngine;
+using Sirenix.OdinInspector.Editor;
 
 public sealed class ConditionTemplateCaptureWindow : EditorWindow
 {
@@ -112,5 +113,19 @@ public sealed class ConditionTemplateCaptureWindow : EditorWindow
         AssetDatabase.SaveAssets();
         Selection.activeObject = template;
         Close();
+    }
+}
+
+
+[CustomEditor(typeof(_Core._ScenarioSystem.Component.Step.Step))]
+public sealed class StepConditionTemplateEditor : OdinEditor
+{
+    public override void OnInspectorGUI()
+    {
+        base.OnInspectorGUI();
+        EditorGUILayout.Space();
+
+        if (GUILayout.Button("Create Condition Template"))
+            ConditionTemplateCaptureWindow.Open((_Core._ScenarioSystem.Component.Step.Step)target);
     }
 }
