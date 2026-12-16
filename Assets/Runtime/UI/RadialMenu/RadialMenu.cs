@@ -23,7 +23,7 @@ namespace _Core.UI.RadialMenu
         [Header("Layout")]
         [SerializeField, Min(0f)] private float _radius = 180f;
         [SerializeField] private float _startAngle;
-        [SerializeField, Min(0f)] private float _deadZone = 25f;
+        [SerializeField, Range(0f, 1f)] private float _deadZone = 0.15f;
 
         [Header("Input")]
         [SerializeField] private bool _confirmOnMouseClick = true;
@@ -58,7 +58,7 @@ namespace _Core.UI.RadialMenu
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
                     _menuRect, mouse.position.ReadValue(), eventCamera, out Vector2 localPoint))
             {
-                SetSelectionDirection(localPoint);
+                SetSelectionDirection(localPoint / Mathf.Max(_radius, 1f));
             }
 
             if (_closeOnRightClick && mouse.rightButton.wasPressedThisFrame)
