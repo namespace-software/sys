@@ -1,13 +1,14 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace _Core.UI.RadialMenu
 {
     /// <summary>
-    /// Visual representation of one radial menu entry.
+    /// Visual representation and pointer interaction for one radial menu entry.
     /// </summary>
-    public sealed class RadialMenuItemView : MonoBehaviour
+    public sealed class RadialMenuItemView : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
     {
         [SerializeField] private Image _icon;
         [SerializeField] private TMP_Text _title;
@@ -17,9 +18,14 @@ namespace _Core.UI.RadialMenu
 
         public RadialMenuItemData Data { get; private set; }
 
-        public void Bind(RadialMenuItemData data)
+        private RadialMenu _menu;
+        private int _index;
+
+        public void Bind(RadialMenuItemData data, RadialMenu menu, int index)
         {
             Data = data;
+            _menu = menu;
+            _index = index;
 
             if (_icon)
             {
@@ -31,6 +37,20 @@ namespace _Core.UI.RadialMenu
                 _title.text = data != null ? data.Title : string.Empty;
 
             SetSelected(false);
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            _menu?.SelectItem(_index);
+        }
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (eventData.button != PointerEventData.InputButton.Left)
+                return;
+
+            _menu?.SelectItem(_index);
+            _menu?.ConfirmSelection();
         }
 
         public void SetSelected(bool selected)
