@@ -225,6 +225,7 @@ GameObject:
   - component: {fileID: 3788079721576592797}
   - component: {fileID: 3792265440334958319}
   - component: {fileID: 3513292193900292468}
+  - component: {fileID: 296426677341446823}
   m_Layer: 5
   m_Name: InventoryItem
   m_TagString: Untagged
@@ -350,3 +351,19 @@ MonoBehaviour:
   _button: {fileID: 3792265440334958319}
   _label: {fileID: 661655538920250023}
   _icon: {fileID: 1788838618261593165}
+--- !u!114 &296426677341446823
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9016093863881521352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1d1b3c9f8a84cb1a3e45d1a72a3c101, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_Core.Inventory.UI.InventorySlotView
+  _button: {fileID: 3792265440334958319}
+  _label: {fileID: 661655538920250023}
+  _icon: {fileID: 1788838618261593165}
+  _emptySlotVisual: {fileID: 0}
