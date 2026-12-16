@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 
 namespace _Core.UI.RadialMenu
 {
@@ -49,20 +50,24 @@ namespace _Core.UI.RadialMenu
             if (!isActiveAndEnabled || !_menuRect || !_menuRect.gameObject.activeInHierarchy)
                 return;
 
+            Mouse mouse = Mouse.current;
+            if (mouse == null)
+                return;
+
             Camera eventCamera = GetEventCamera();
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                    _menuRect, Input.mousePosition, eventCamera, out Vector2 localPoint))
+                    _menuRect, mouse.position.ReadValue(), eventCamera, out Vector2 localPoint))
             {
                 SetSelectionDirection(localPoint);
             }
 
-            if (_closeOnRightClick && Input.GetMouseButtonDown(1))
+            if (_closeOnRightClick && mouse.rightButton.wasPressedThisFrame)
             {
                 Close();
                 return;
             }
 
-            if (_confirmOnMouseClick && Input.GetMouseButtonDown(0))
+            if (_confirmOnMouseClick && mouse.leftButton.wasPressedThisFrame)
                 ConfirmSelection();
         }
 
