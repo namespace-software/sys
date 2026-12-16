@@ -63,9 +63,10 @@ namespace _Core.Inventory.Integrations.HurricaneVR
 
             if (grabPoint)
             {
-                // Use the hand's normal Active input mode. Toggle would require an extra
-                // activation to clear GrabToggleActive before the item can be released.
-                grabber.Grab(grabbable, HVRGrabTrigger.Active, grabPoint);
+                // HVR aligns the selected grab point with the hand before starting the grab.
+                // Toggle keeps the item held even though the controller grip is not pressed
+                // while the inventory UI action is being performed.
+                grabber.Grab(grabbable, HVRGrabTrigger.Toggle, grabPoint);
             }
             else
             {
@@ -80,10 +81,19 @@ namespace _Core.Inventory.Integrations.HurricaneVR
                     grabbable.Rigidbody.angularVelocity = Vector3.zero;
                 }
 
-                // Keep the hand's configured Active trigger. Temporarily switching it to
-                // Toggle leaves GrabToggleActive set and makes the first release input
-                // only clear the toggle instead of releasing the item.
-                grabber.TryGrab(grabbable, true);
+                // Temporarily use Toggle so HVR does not immediately release the programmatic grab
+                // when the user is not physically holding the grip button.
+                HVRGrabTrigger previousTrigger = grabber.GrabTrigger;
+                grabber.GrabTrigger = HVRGrabTrigger.Toggle;
+
+                try
+                {
+                    grabber.TryGrab(grabbable, true);
+                }
+                finally
+                {
+                    grabber.GrabTrigger = previousTrigger;
+                }
             }
 
             return grabber.GrabbedTarget == grabbable && grabbable.IsBeingHeld;
