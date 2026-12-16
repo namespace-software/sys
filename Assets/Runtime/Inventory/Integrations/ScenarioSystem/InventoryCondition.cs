@@ -58,8 +58,12 @@ namespace _Core.Inventory.Integrations.ScenarioSystem
 
         private void HandleItemAdded(InventoryItem item)
         {
-            if (item && item.ItemId == _itemId)
-                _isSatisfied = true;
+            if (!item || item.ItemId != _itemId)
+                return;
+
+            _isSatisfied = true;
+            if (State == State.Init)
+                Resolve();
         }
 
         private void Resolve()
