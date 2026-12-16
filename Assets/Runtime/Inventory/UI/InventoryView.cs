@@ -68,6 +68,11 @@ namespace _Core.Inventory.UI
 
             if (_capacityLabel)
                 _capacityLabel.text = $"{_inventory.Items.Count} / {capacity}";
+
+            if (_storeLeftButton)
+                _storeLeftButton.interactable = _inventory.HasFreeSlots;
+            if (_storeRightButton)
+                _storeRightButton.interactable = _inventory.HasFreeSlots;
         }
 
         private void HandleInventoryChanged(InventoryItem item)
