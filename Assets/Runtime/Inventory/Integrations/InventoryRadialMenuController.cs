@@ -71,7 +71,7 @@ namespace _Core.Inventory.Integrations
             if (!_radialMenu)
                 return;
 
-            if (_radialMenu.gameObject.activeSelf)
+            if (_radialMenu.IsOpen)
                 Close();
             else
                 Open();
