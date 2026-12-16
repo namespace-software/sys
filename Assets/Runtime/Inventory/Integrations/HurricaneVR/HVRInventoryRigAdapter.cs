@@ -1,5 +1,7 @@
 using HurricaneVR.Framework.Core;
 using HurricaneVR.Framework.Core.Grabbers;
+using HurricaneVR.Framework.Core.HandPoser;
+using HurricaneVR.Framework.Shared;
 using UnityEngine;
 
 namespace _Core.Inventory.Integrations.HurricaneVR
@@ -57,9 +59,43 @@ namespace _Core.Inventory.Integrations.HurricaneVR
             if (!grabbable || !grabber.AllowGrabbing || grabber.IsGrabbing)
                 return false;
 
-            grabber.TryGrab(grabbable, true);
+            HVRPosableGrabPoint grabPoint = grabbable.GetGrabPoint(grabber, GrabpointFilter.Normal);
 
-            // TryGrab can return true even when the grab is cancelled by an event handler.
+            if (grabPoint)
+            {
+                // HVR aligns the selected grab point with the hand before starting the grab.
+                // Toggle keeps the item held even though the controller grip is not pressed
+                // while the inventory UI action is being performed.
+                grabber.Grab(grabbable, HVRGrabTrigger.Toggle, grabPoint);
+            }
+            else
+            {
+                // Items without authored grab points use HVR's dynamic/offset grab.
+                // Move the item to the palm first so it does not remain at its stored world position.
+                Transform itemTransform = grabbable.MainTransform;
+                itemTransform.SetPositionAndRotation(grabber.Palm.position, grabber.transform.rotation);
+
+                if (grabbable.Rigidbody)
+                {
+                    grabbable.Rigidbody.linearVelocity = Vector3.zero;
+                    grabbable.Rigidbody.angularVelocity = Vector3.zero;
+                }
+
+                // Temporarily use Toggle so HVR does not immediately release the programmatic grab
+                // when the user is not physically holding the grip button.
+                HVRGrabTrigger previousTrigger = grabber.GrabTrigger;
+                grabber.GrabTrigger = HVRGrabTrigger.Toggle;
+
+                try
+                {
+                    grabber.TryGrab(grabbable, true);
+                }
+                finally
+                {
+                    grabber.GrabTrigger = previousTrigger;
+                }
+            }
+
             return grabber.GrabbedTarget == grabbable && grabbable.IsBeingHeld;
         }
 
