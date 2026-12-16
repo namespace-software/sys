@@ -19,8 +19,8 @@ namespace _Core.Inventory.UI
             if (!_inventory)
                 return;
 
-            _inventory.OnItemAdded += Refresh;
-            _inventory.OnItemRemoved += Refresh;
+            _inventory.OnItemAdded += HandleInventoryChanged;
+            _inventory.OnItemRemoved += HandleInventoryChanged;
 
             if (_storeLeftButton)
                 _storeLeftButton.onClick.AddListener(StoreLeft);
@@ -34,8 +34,8 @@ namespace _Core.Inventory.UI
         {
             if (_inventory)
             {
-                _inventory.OnItemAdded -= Refresh;
-                _inventory.OnItemRemoved -= Refresh;
+                _inventory.OnItemAdded -= HandleInventoryChanged;
+                _inventory.OnItemRemoved -= HandleInventoryChanged;
             }
 
             if (_storeLeftButton)
@@ -61,6 +61,8 @@ namespace _Core.Inventory.UI
                 button.Bind(item, () => _inventory.TryRetrieveItem(item));
             }
         }
+
+        private void HandleInventoryChanged(InventoryItem item) => Refresh();
 
         private void StoreLeft() => _inventory.TryStoreHeldItem(InventoryHand.Left);
         private void StoreRight() => _inventory.TryStoreHeldItem(InventoryHand.Right);
