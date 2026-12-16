@@ -45,7 +45,7 @@ namespace _Core.Inventory
         public bool TryStoreHeldItem(InventoryHand hand)
         {
             if (_isBusy || _rigAdapter == null ||
-                !_rigAdapter.TryGetHeldItem(hand, out InventoryItem item) || !item)
+                !_rigAdapter.TryGetHeldItem(hand, out InventoryItem item) || !item || string.IsNullOrWhiteSpace(item.ItemId))
                 return false;
 
             _isBusy = true;
@@ -64,7 +64,7 @@ namespace _Core.Inventory
 
         public bool TryStoreItem(InventoryItem item)
         {
-            if (_isBusy || _rigAdapter == null || !item || _items.Contains(item))
+            if (_isBusy || _rigAdapter == null || !item || string.IsNullOrWhiteSpace(item.ItemId) || _items.Contains(item))
                 return false;
 
             _isBusy = true;
@@ -132,7 +132,7 @@ namespace _Core.Inventory
 
         private bool StoreReleasedItem(InventoryItem item)
         {
-            if (!item || _items.Contains(item))
+            if (!item || string.IsNullOrWhiteSpace(item.ItemId) || _items.Contains(item))
                 return false;
 
             item.gameObject.SetActive(false);
