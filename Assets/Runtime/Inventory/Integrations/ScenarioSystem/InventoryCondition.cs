@@ -1,3 +1,4 @@
+using System.Collections;
 using _Core._ScenarioSystem.Component.Condition;
 using Sirenix.OdinInspector;
 using UnityEngine;
@@ -27,6 +28,10 @@ namespace _Core.Inventory.Integrations.ScenarioSystem
 
             _isSatisfied = _inventory.HasItem(_itemId);
             _inventory.OnItemAdded += HandleItemAdded;
+
+            // ConditionBase assigns State.Init only after SetupCondition returns.
+            if (_isSatisfied)
+                CoroutineRunner.RunCoroutine(ResolveAfterInitialization(), _inventory.gameObject);
         }
 
         public override void CheckCondition()
@@ -42,6 +47,13 @@ namespace _Core.Inventory.Integrations.ScenarioSystem
                 _inventory.OnItemAdded -= HandleItemAdded;
 
             base.DisableCondition();
+        }
+
+        private IEnumerator ResolveAfterInitialization()
+        {
+            yield return null;
+            if (State == State.Init && _isSatisfied)
+                Resolve();
         }
 
         private void HandleItemAdded(InventoryItem item)
