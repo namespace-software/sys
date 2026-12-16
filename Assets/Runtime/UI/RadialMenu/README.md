@@ -57,3 +57,14 @@ public sealed class ToolPicker : MonoBehaviour
 - `ConfirmSelection()` remains available for a separate confirmation action if needed.
 
 Each item receives standard Unity `IPointerEnterHandler` and `IPointerClickHandler` events. The first entry is centered at Start Angle (0 degrees points up); entries are distributed clockwise.
+
+
+## Inventory integration
+
+Add `InventoryRadialMenuController` to an always-active object on the player rig (not to the menu panel that is disabled while closed). Assign the player's `InventoryService` and the `RadialMenu`.
+
+Call `InventoryRadialMenuController.Open()` from your VR input action. The controller builds one entry per occupied inventory stack, using the stack's display name, icon and count. When the player points at an entry with `HVRUIPointer` and clicks it, the controller calls `InventoryService.TryRetrieveItem` for that stack. The inventory service handles hand selection and spawns/grabs one physical unit.
+
+The menu refreshes automatically when `InventoryService.OnChanged` fires. If retrieval fails (for example, both hands are occupied), the menu stays open so the player can try another entry. On successful retrieval it closes when `Close After Successful Retrieval` is enabled.
+
+Do not attach the controller to the inactive menu root: it must remain enabled to listen for inventory changes and menu selection events.
