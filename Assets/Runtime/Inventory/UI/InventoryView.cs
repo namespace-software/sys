@@ -1,26 +1,28 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace _Core.Inventory.UI
 {
     /// <summary>
-    /// Binds inventory contents and hand-store actions to a simple Unity UI.
+    /// Displays a fixed number of inventory slots and the hand-store actions.
     /// </summary>
     public sealed class InventoryView : MonoBehaviour
     {
         [SerializeField] private InventoryService _inventory;
-        [SerializeField] private Transform _itemsContainer;
-        [SerializeField] private InventoryItemButton _itemButtonPrefab;
+        [SerializeField] private Transform _slotsContainer;
+        [SerializeField] private InventorySlotView _slotPrefab;
+        [SerializeField] private TMP_Text _capacityLabel;
         [SerializeField] private Button _storeLeftButton;
         [SerializeField] private Button _storeRightButton;
 
         private void OnEnable()
         {
-            if (!_inventory)
-                return;
-
-            _inventory.OnItemAdded += HandleInventoryChanged;
-            _inventory.OnItemRemoved += HandleInventoryChanged;
+            if (_inventory)
+            {
+                _inventory.OnItemAdded += HandleInventoryChanged;
+                _inventory.OnItemRemoved += HandleInventoryChanged;
+            }
 
             if (_storeLeftButton)
                 _storeLeftButton.onClick.AddListener(StoreLeft);
@@ -46,20 +48,31 @@ namespace _Core.Inventory.UI
 
         public void Refresh()
         {
-            if (!_inventory || !_itemsContainer || !_itemButtonPrefab)
+            if (!_inventory || !_slotsContainer || !_slotPrefab)
                 return;
 
-            for (int i = _itemsContainer.childCount - 1; i >= 0; i--)
-                Destroy(_itemsContainer.GetChild(i).gameObject);
+            for (int i = _slotsContainer.childCount - 1; i >= 0; i--)
+                Destroy(_slotsContainer.GetChild(i).gameObject);
 
-            foreach (InventoryItem item in _inventory.Items)
+            int capacity = _inventory.Capacity;
+            for (int i = 0; i < capacity; i++)
             {
-                if (!item)
-                    continue;
+                InventoryItem item = i < _inventory.Items.Count ? _inventory.Items[i] : null;
+                InventorySlotView slot = Instantiate(_slotPrefab, _slotsContainer);
 
-                InventoryItemButton button = Instantiate(_itemButtonPrefab, _itemsContainer);
-                button.Bind(item, () => _inventory.TryRetrieveItem(item));
+                if (item)
+                    slot.Bind(item, () => _inventory.TryRetrieveItem(item));
+                else
+                    slot.BindEmpty();
             }
+
+            if (_capacityLabel)
+                _capacityLabel.text = $"{_inventory.Items.Count} / {capacity}";
+
+            if (_storeLeftButton)
+                _storeLeftButton.interactable = _inventory.HasFreeSlots;
+            if (_storeRightButton)
+                _storeRightButton.interactable = _inventory.HasFreeSlots;
         }
 
         private void HandleInventoryChanged(InventoryItem item)
