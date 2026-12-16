@@ -44,15 +44,6 @@ namespace _Core.UI.RadialMenu
         public event Action<int> SelectionChanged;
         public event Action<RadialMenuItemData> ItemSelected;
 
-        private void Awake()
-        {
-            if (!_menuRect)
-                _menuRect = transform as RectTransform;
-
-            if (_menuRect && _menuRect.gameObject == gameObject)
-                _menuRect.gameObject.SetActive(false);
-        }
-
         private void Update()
         {
             if (!isActiveAndEnabled || !_menuRect || !_menuRect.gameObject.activeInHierarchy)
