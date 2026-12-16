@@ -10,6 +10,7 @@ namespace _Core.Inventory
     public sealed class InventoryService : MonoBehaviour
     {
         [SerializeField] private MonoBehaviour _rigAdapterComponent;
+        [SerializeField, Min(0)] private int _capacity = 8;
         [SerializeField] private InventoryHand _preferredHand = InventoryHand.Right;
 
         private readonly List<InventoryItem> _items = new List<InventoryItem>();
@@ -20,6 +21,9 @@ namespace _Core.Inventory
         public event Action<InventoryItem> OnItemRemoved;
 
         public IReadOnlyList<InventoryItem> Items => _items;
+        public int Capacity => Mathf.Max(0, _capacity);
+        public int RemainingSlots => Mathf.Max(0, Capacity - _items.Count);
+        public bool HasFreeSlots => RemainingSlots > 0;
 
         private void Awake()
         {
@@ -44,7 +48,7 @@ namespace _Core.Inventory
 
         public bool TryStoreHeldItem(InventoryHand hand)
         {
-            if (_isBusy || _rigAdapter == null ||
+            if (_isBusy || !HasFreeSlots || _rigAdapter == null ||
                 !_rigAdapter.TryGetHeldItem(hand, out InventoryItem item) || !item || string.IsNullOrWhiteSpace(item.ItemId))
                 return false;
 
@@ -64,7 +68,7 @@ namespace _Core.Inventory
 
         public bool TryStoreItem(InventoryItem item)
         {
-            if (_isBusy || _rigAdapter == null || !item || string.IsNullOrWhiteSpace(item.ItemId) || _items.Contains(item))
+            if (_isBusy || !HasFreeSlots || _rigAdapter == null || !item || string.IsNullOrWhiteSpace(item.ItemId) || _items.Contains(item))
                 return false;
 
             _isBusy = true;
@@ -132,7 +136,7 @@ namespace _Core.Inventory
 
         private bool StoreReleasedItem(InventoryItem item)
         {
-            if (!item || string.IsNullOrWhiteSpace(item.ItemId) || _items.Contains(item))
+            if (!item || !HasFreeSlots || string.IsNullOrWhiteSpace(item.ItemId) || _items.Contains(item))
                 return false;
 
             item.gameObject.SetActive(false);
