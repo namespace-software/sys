@@ -62,9 +62,19 @@ namespace _Core.Inventory.UI
             }
         }
 
-        private void HandleInventoryChanged(InventoryItem item) => Refresh();
+        private void HandleInventoryChanged(InventoryItem item)
+        {
+            Refresh();
+        }
 
-        private void StoreLeft() => _inventory.TryStoreHeldItem(InventoryHand.Left);
-        private void StoreRight() => _inventory.TryStoreHeldItem(InventoryHand.Right);
+        private void StoreLeft()
+        {
+            _inventory.TryStoreHeldItem(InventoryHand.Left);
+        }
+
+        private void StoreRight()
+        {
+            _inventory.TryStoreHeldItem(InventoryHand.Right);
+        }
     }
 }

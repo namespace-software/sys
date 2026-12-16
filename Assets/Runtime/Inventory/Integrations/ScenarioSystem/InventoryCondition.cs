@@ -37,7 +37,7 @@ namespace _Core.Inventory.Integrations.ScenarioSystem
         public override void CheckCondition()
         {
             // ConditionBase sets State.Init after SetupCondition, so resolve here rather than during setup.
-            if (State == State.Init && _isSatisfied)
+            if (State == _ScenarioSystem.Component.State.Init && _isSatisfied)
                 Resolve();
         }
 
@@ -52,7 +52,7 @@ namespace _Core.Inventory.Integrations.ScenarioSystem
         private IEnumerator ResolveAfterInitialization()
         {
             yield return null;
-            if (State == State.Init && _isSatisfied)
+            if (State == _ScenarioSystem.Component.State.Init && _isSatisfied)
                 Resolve();
         }
 
@@ -62,13 +62,13 @@ namespace _Core.Inventory.Integrations.ScenarioSystem
                 return;
 
             _isSatisfied = true;
-            if (State == State.Init)
+            if (State == _ScenarioSystem.Component.State.Init)
                 Resolve();
         }
 
         private void Resolve()
         {
-            State = State.Success;
+            State = _ScenarioSystem.Component.State.Success;
             DisableCondition();
             OnConditionResolved?.Invoke();
             OnResolved?.Invoke(this, true);
