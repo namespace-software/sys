@@ -19,6 +19,7 @@ namespace _Core.Inventory.UI
         [SerializeField] private Button _storeRightButton;
 
         private readonly List<InventorySlotView> _slots = new List<InventorySlotView>();
+        private int _generatedSlotCapacity = -1;
 
         private void OnEnable()
         {
@@ -51,6 +52,8 @@ namespace _Core.Inventory.UI
             for (int i = 0; i < _slots.Count; i++)
             {
                 InventorySlotView slot = _slots[i];
+                if (!slot)
+                    continue;
                 if (i >= visibleSlots)
                 {
                     slot.gameObject.SetActive(false);
@@ -73,9 +76,9 @@ namespace _Core.Inventory.UI
 
         private void PrepareSlots()
         {
-            _slots.Clear();
             if (_slotCreationMode == SlotCreationMode.Preconfigured)
             {
+                _slots.Clear();
                 _slots.AddRange(_slotsContainer.GetComponentsInChildren<InventorySlotView>(true));
                 return;
             }
@@ -83,16 +86,16 @@ namespace _Core.Inventory.UI
             if (!_slotPrefab)
                 return;
 
-            if (_slots.Count != _inventory.Capacity)
+            if (_generatedSlotCapacity != _inventory.Capacity)
             {
                 for (int i = _slotsContainer.childCount - 1; i >= 0; i--)
                     Destroy(_slotsContainer.GetChild(i).gameObject);
+
+                _slots.Clear();
                 for (int i = 0; i < _inventory.Capacity; i++)
                     _slots.Add(Instantiate(_slotPrefab, _slotsContainer));
-            }
-            else
-            {
-                _slots.AddRange(_slotsContainer.GetComponentsInChildren<InventorySlotView>(true));
+
+                _generatedSlotCapacity = _inventory.Capacity;
             }
         }
 
