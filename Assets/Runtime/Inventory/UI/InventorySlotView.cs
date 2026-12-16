@@ -13,7 +13,6 @@ namespace _Core.Inventory.UI
         [SerializeField] private Button _button;
         [SerializeField] private TMP_Text _label;
         [SerializeField] private Image _icon;
-        [SerializeField] private GameObject _emptySlotVisual;
 
         private Action _onClick;
 
@@ -31,9 +30,6 @@ namespace _Core.Inventory.UI
                 _icon.enabled = item.Icon;
             }
 
-            if (_emptySlotVisual)
-                _emptySlotVisual.SetActive(false);
-
             _onClick = onClick;
             SetButtonState(true);
         }
@@ -48,9 +44,6 @@ namespace _Core.Inventory.UI
                 _icon.sprite = null;
                 _icon.enabled = false;
             }
-
-            if (_emptySlotVisual)
-                _emptySlotVisual.SetActive(true);
 
             _onClick = null;
             SetButtonState(false);
