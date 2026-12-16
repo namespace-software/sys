@@ -1881,6 +1881,9 @@ namespace HurricaneVR.Framework.Core.Grabbers
 
             var grabbable = args.Grabbable;
             _grabbableControl = grabbable.GrabControl;
+            // Programmatic grabs bypass CheckGrab(), which normally initializes this field.
+            // Keep the untoggle/release input aligned with the grabbed object's configured control.
+            _currentGrabControl = grabbable.IsSocketed ? grabbable.Socket.GrabControl : grabbable.GrabControl;
             _checkingSwap = true;
             _moveGrab = false;
             _finalJointCreated = false;
