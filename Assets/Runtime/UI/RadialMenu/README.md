@@ -55,4 +55,4 @@ public sealed class ToolPicker : MonoBehaviour
 - Set `Confirm On Mouse Click` and `Close On Right Click` to disable these shortcuts.
 - Gamepad or VR input can call `SetSelectionDirection(Vector2)` with a direction relative to the menu center. Call `ConfirmSelection()` to confirm and `Close()` to cancel.
 
-The dead zone is measured in the local UI units of the menu RectTransform. The first entry is centered at Start Angle (0 degrees points up); entries are distributed clockwise.
+The dead zone is a normalized magnitude from 0 to 1 (default 0.15), so it works for both mouse movement and normalized stick input. The first entry is centered at Start Angle (0 degrees points up); entries are distributed clockwise.
