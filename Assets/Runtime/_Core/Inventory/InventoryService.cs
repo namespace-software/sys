@@ -5,7 +5,7 @@ using UnityEngine;
 namespace _Core.Inventory
 {
     /// <summary>
-    /// Stores item GameObjects during the current session and coordinates retrieval through a rig adapter.
+    /// Stores item stacks and coordinates physical item retrieval through a rig adapter.
     /// </summary>
     public sealed class InventoryService : MonoBehaviour
     {
@@ -13,16 +13,17 @@ namespace _Core.Inventory
         [SerializeField, Min(0)] private int _capacity = 8;
         [SerializeField] private InventoryHand _preferredHand = InventoryHand.Right;
 
-        private readonly List<InventoryItem> _items = new List<InventoryItem>();
+        private readonly List<InventoryStack> _stacks = new List<InventoryStack>();
         private IInventoryRigAdapter _rigAdapter;
         private bool _isBusy;
 
         public event Action<InventoryItem> OnItemAdded;
         public event Action<InventoryItem> OnItemRemoved;
+        public event Action OnChanged;
 
-        public IReadOnlyList<InventoryItem> Items => _items;
+        public IReadOnlyList<InventoryStack> Items => _stacks;
         public int Capacity => Mathf.Max(0, _capacity);
-        public int RemainingSlots => Mathf.Max(0, Capacity - _items.Count);
+        public int RemainingSlots => Mathf.Max(0, Capacity - _stacks.Count);
         public bool HasFreeSlots => RemainingSlots > 0;
 
         private void Awake()
@@ -34,10 +35,41 @@ namespace _Core.Inventory
 
         public bool HasItem(string itemId)
         {
+            return !string.IsNullOrWhiteSpace(itemId) &&
+                   _stacks.Exists(stack => stack != null && stack.Count > 0 && stack.ItemId == itemId);
+        }
+
+        public int GetItemCount(string itemId)
+        {
             if (string.IsNullOrWhiteSpace(itemId))
+                return 0;
+
+            int count = 0;
+            foreach (InventoryStack stack in _stacks)
+                if (stack != null && stack.ItemId == itemId)
+                    count += stack.Count;
+
+            return count;
+        }
+
+        public bool CanStoreItem(InventoryItem item)
+        {
+            if (!item || string.IsNullOrWhiteSpace(item.ItemId) || ContainsTemplate(item))
                 return false;
 
-            return _items.Exists(item => item && item.ItemId == itemId);
+            int remaining = item.Amount;
+            foreach (InventoryStack stack in _stacks)
+            {
+                if (stack == null || stack.ItemId != item.ItemId)
+                    continue;
+
+                remaining -= Mathf.Min(remaining, stack.MaxStackSize - stack.Count);
+                if (remaining <= 0)
+                    return true;
+            }
+
+            int requiredSlots = Mathf.CeilToInt(remaining / (float)item.MaxStackSize);
+            return _stacks.Count + requiredSlots <= Capacity;
         }
 
         public bool TryGetHeldItem(InventoryHand hand, out InventoryItem item)
@@ -48,17 +80,14 @@ namespace _Core.Inventory
 
         public bool TryStoreHeldItem(InventoryHand hand)
         {
-            if (_isBusy || !HasFreeSlots || _rigAdapter == null ||
-                !_rigAdapter.TryGetHeldItem(hand, out InventoryItem item) || !item || string.IsNullOrWhiteSpace(item.ItemId))
+            if (_isBusy || _rigAdapter == null ||
+                !_rigAdapter.TryGetHeldItem(hand, out InventoryItem item) || !CanStoreItem(item))
                 return false;
 
             _isBusy = true;
             try
             {
-                if (!_rigAdapter.TryRelease(hand))
-                    return false;
-
-                return StoreReleasedItem(item);
+                return _rigAdapter.TryRelease(hand) && StoreReleasedItem(item);
             }
             finally
             {
@@ -68,7 +97,7 @@ namespace _Core.Inventory
 
         public bool TryStoreItem(InventoryItem item)
         {
-            if (_isBusy || !HasFreeSlots || _rigAdapter == null || !item || string.IsNullOrWhiteSpace(item.ItemId) || _items.Contains(item))
+            if (_isBusy || _rigAdapter == null || !CanStoreItem(item))
                 return false;
 
             _isBusy = true;
@@ -85,10 +114,7 @@ namespace _Core.Inventory
                     }
                 }
 
-                if (!released)
-                    return false;
-
-                return StoreReleasedItem(item);
+                return released && StoreReleasedItem(item);
             }
             finally
             {
@@ -96,9 +122,10 @@ namespace _Core.Inventory
             }
         }
 
-        public bool TryRetrieveItem(InventoryItem item)
+        public bool TryRetrieveItem(InventoryStack stack)
         {
-            if (_isBusy || _rigAdapter == null || !item || !_items.Contains(item))
+            if (_isBusy || _rigAdapter == null || stack == null || !_stacks.Contains(stack) ||
+                !stack.Item || stack.Count <= 0)
                 return false;
 
             _isBusy = true;
@@ -117,15 +144,33 @@ namespace _Core.Inventory
                 if (!selectedHand.HasValue)
                     return false;
 
-                item.gameObject.SetActive(true);
-                if (!_rigAdapter.TryGrab(item, selectedHand.Value))
+                InventoryItem source = stack.Item;
+                bool mustInstantiate = stack.Count > 1 || IsTemplateUsedByAnotherStack(stack, source);
+                InventoryItem retrievedItem = mustInstantiate
+                    ? Instantiate(source, transform).GetComponent<InventoryItem>()
+                    : source;
+
+                if (!retrievedItem)
+                    return false;
+
+                retrievedItem.SetAmount(1);
+                retrievedItem.gameObject.SetActive(true);
+
+                if (!_rigAdapter.TryGrab(retrievedItem, selectedHand.Value))
                 {
-                    item.gameObject.SetActive(false);
+                    if (mustInstantiate)
+                        Destroy(retrievedItem.gameObject);
+                    else
+                        retrievedItem.gameObject.SetActive(false);
                     return false;
                 }
 
-                _items.Remove(item);
-                OnItemRemoved?.Invoke(item);
+                stack.RemoveOne();
+                if (stack.Count == 0)
+                    _stacks.Remove(stack);
+
+                OnItemRemoved?.Invoke(retrievedItem);
+                OnChanged?.Invoke();
                 return true;
             }
             finally
@@ -136,13 +181,50 @@ namespace _Core.Inventory
 
         private bool StoreReleasedItem(InventoryItem item)
         {
-            if (!item || !HasFreeSlots || string.IsNullOrWhiteSpace(item.ItemId) || _items.Contains(item))
+            if (!item || !CanStoreItem(item))
                 return false;
 
+            int remaining = item.Amount;
+            foreach (InventoryStack stack in _stacks)
+            {
+                if (remaining <= 0)
+                    break;
+                if (stack == null || stack.ItemId != item.ItemId)
+                    continue;
+
+                remaining -= stack.Add(remaining);
+            }
+
+            bool sourceUsedAsTemplate = false;
+            while (remaining > 0)
+            {
+                int stackCount = Mathf.Min(remaining, item.MaxStackSize);
+                _stacks.Add(new InventoryStack(item, stackCount));
+                remaining -= stackCount;
+                sourceUsedAsTemplate = true;
+            }
+
             item.gameObject.SetActive(false);
-            _items.Add(item);
+            if (!sourceUsedAsTemplate)
+                Destroy(item.gameObject);
+
             OnItemAdded?.Invoke(item);
+            OnChanged?.Invoke();
             return true;
+        }
+
+        private bool ContainsTemplate(InventoryItem item)
+        {
+            return _stacks.Exists(stack => stack != null && stack.Item == item);
+        }
+
+        private bool IsTemplateUsedByAnotherStack(InventoryStack current, InventoryItem template)
+        {
+            foreach (InventoryStack stack in _stacks)
+                if (stack != current && stack != null && stack.Item == template)
+                    return true;
+
+            return false;
         }
     }
 }

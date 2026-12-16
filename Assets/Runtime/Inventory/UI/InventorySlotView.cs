@@ -6,28 +6,37 @@ using UnityEngine.UI;
 namespace _Core.Inventory.UI
 {
     /// <summary>
-    /// Displays an occupied or empty inventory slot and handles item retrieval.
+    /// Displays one stack and handles retrieving a single physical item from it.
     /// </summary>
     public sealed class InventorySlotView : MonoBehaviour
     {
         [SerializeField] private Button _button;
         [SerializeField] private TMP_Text _label;
         [SerializeField] private Image _icon;
+        [SerializeField] private TMP_Text _capacityLabel;
 
         private Action _onClick;
 
-        public void Bind(InventoryItem item, Action onClick)
+        public void Bind(InventoryStack stack, Action onClick)
         {
-            if (!item)
-                throw new ArgumentNullException(nameof(item));
+            if (stack == null || !stack.Item)
+                throw new ArgumentNullException(nameof(stack));
 
             if (_label)
-                _label.text = item.DisplayName;
+                _label.text = stack.DisplayName;
 
             if (_icon)
             {
-                _icon.sprite = item.Icon;
-                _icon.enabled = item.Icon;
+                _icon.sprite = stack.Icon;
+                _icon.enabled = stack.Icon;
+            }
+
+            if (_capacityLabel)
+            {
+                bool showCapacity = stack.MaxStackSize > 1;
+                _capacityLabel.gameObject.SetActive(showCapacity);
+                if (showCapacity)
+                    _capacityLabel.text = $"{stack.Count} / {stack.MaxStackSize}";
             }
 
             _onClick = onClick;
@@ -38,11 +47,15 @@ namespace _Core.Inventory.UI
         {
             if (_label)
                 _label.text = string.Empty;
-
             if (_icon)
             {
                 _icon.sprite = null;
                 _icon.enabled = false;
+            }
+            if (_capacityLabel)
+            {
+                _capacityLabel.text = string.Empty;
+                _capacityLabel.gameObject.SetActive(false);
             }
 
             _onClick = null;
@@ -57,7 +70,6 @@ namespace _Core.Inventory.UI
             _button.onClick.RemoveListener(HandleClick);
             if (interactable)
                 _button.onClick.AddListener(HandleClick);
-
             _button.interactable = interactable;
         }
 

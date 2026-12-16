@@ -1,44 +1,61 @@
 # Runtime VR Inventory
 
-A framework-independent runtime inventory for Unity VR projects, with an optional Hurricane VR adapter and ScenarioSystem condition.
+Framework-independent runtime inventory for Unity VR projects, with an optional Hurricane VR adapter and ScenarioSystem condition.
+
+## Item data
+
+Every physical pickup has an InventoryItem component. It supports two data modes:
+
+- Inline: leave Definition empty and configure Item ID, Display Name, Icon and Max Stack Size directly on the component. This is the quickest option for small projects.
+- Shared definition: create an asset through Assets > Create > Inventory > Item Definition and assign it to multiple prefabs. The asset supplies ID, name, icon and maximum stack size; inline fields are ignored.
+
+Amount is configured on the InventoryItem component in both modes. It defines how many units a physical pickup adds. Example: a bolt pickup with Amount = 15 and Max Stack Size = 20 adds 15 units, which can then be retrieved one at a time.
+
+## Stacking rules
+
+1. Items with the same Item ID are compatible.
+2. New units fill existing non-full stacks first.
+3. Remaining units occupy as many new inventory slots as required.
+4. If there are not enough slots for the whole pickup, storing is rejected before the item is released.
+5. Clicking a stack retrieves exactly one physical item.
+6. If a pickup merges entirely into existing stacks, its incoming GameObject is destroyed after a successful store.
+7. If a new stack is needed, the incoming GameObject is retained inactive as the source/template used to instantiate retrieved items. Multiple stacks may share that source.
+8. The source object is destroyed only after it is no longer referenced by any stack.
+
+Inventory capacity counts occupied stacks, not individual units.
 
 ## Core setup
 
-1. Add one `InventoryService` to each inventory owner (player rig, chest, cabinet, etc.).
-2. Add `HVRInventoryRigAdapter` to the player rig (or provide another component implementing `IInventoryRigAdapter`).
-3. Assign the rig adapter to the player's `InventoryService`, set its capacity (8 for the player) and preferred retrieval hand.
-4. For each storable object, add `InventoryItem` and assign a non-empty, stable `ItemId`. Multiple objects may share an ID; each instance is stored separately.
-5. The same object is deactivated while stored and reactivated when retrieved. It is not instantiated or destroyed.
-
-A container's `InventoryService` owns its capacity. Configure 8 slots for the player and 4 for a chest in the Inspector. Capacity is enforced by the service, not only by the UI.
+1. Add one InventoryService to each inventory owner (player rig, chest, cabinet, etc.).
+2. Add HVRInventoryRigAdapter to the player rig (or provide another component implementing IInventoryRigAdapter).
+3. Assign the rig adapter to each inventory that retrieves items into the player's hands. Configure capacity (8 for player, 4 for chest) and preferred retrieval hand.
+4. Add InventoryItem to every storable prefab. Configure inline data or a shared definition. Use the same stable Item ID for items that should stack.
+5. Configure Amount for the number of units represented by the pickup, and Max Stack Size for the maximum units per slot.
 
 ## Hurricane VR
 
-Assign the left and right `HVRHandGrabber` references to `HVRInventoryRigAdapter`. Storable objects need an `HVRGrabbable` on the item or one of its children.
+Assign the left and right HVRHandGrabber references to HVRInventoryRigAdapter. Storable objects need an HVRGrabbable on the item or one of its children.
 
 ## UI setup
 
-1. Create a pre-placed World Space Canvas under the player rig or the container (for example, as a child of a chest).
-2. Add `InventoryPanel` to the panel root. Optionally assign a separate root object to `Panel Root`; otherwise the component's GameObject is shown/hidden.
-3. Add `InventoryView` to the panel and assign that container's `InventoryService`.
-4. Create a slot prefab with `InventorySlotView`, a Unity `Button`, an optional TMP label and icon, and optionally an empty-slot visual. Assign the references on `InventorySlotView`.
-5. Add a Grid Layout Group (or another layout component) to the slots container and assign it, along with the slot prefab, to `InventoryView`.
-6. Optionally assign a TMP capacity label and left/right store buttons. Store buttons put the currently held item into this inventory.
+1. Create a pre-placed World Space Canvas under the player rig or container.
+2. Add InventoryPanel and InventoryView, assigning the matching InventoryService.
+3. Create slot objects with InventorySlotView, a Unity Button, optional TMP name and icon references, and a TMP Capacity Label. The capacity label displays Count / Max Stack Size and is hidden when Max Stack Size is 1.
+4. Use preconfigured slots or a slot prefab. The view displays one slot per stack capacity.
+5. Optional left/right store buttons store the currently held item. They are disabled when the held item cannot fit.
 
-The view creates exactly as many slots as the service capacity. Occupied slots can be clicked to retrieve their item directly into a free hand. Empty slots are visible but not interactable. If both hands are occupied, retrieval fails and the item remains stored.
+Occupied slots retrieve one unit per click. Empty slots are not interactable. If both hands are occupied, retrieval fails and the stack remains stored.
 
 ## Opening and closing
 
-The panel is positioned manually in the scene or prefab. The UI does not reposition itself relative to the player or container.
+Position the panel manually in the scene or prefab. Call InventoryPanel.Open(), Close() or Toggle() from UnityEvents or input handlers.
 
-Call `InventoryPanel.Open()` from a UnityEvent to show it. For example, add the panel's `Open()` method to the chest trigger's UnityEvent. Use `Close()` for a close button or another trigger, and `Toggle()` when a toggle action is needed.
-
-Each owner should have its own `InventoryService`, `InventoryPanel` and `InventoryView`. A chest can therefore have a capacity of 4 and its own panel without sharing the player's item list.
+Each owner should have its own InventoryService, InventoryPanel and InventoryView. A chest can have its own capacity and contents while using the player's rig adapter for retrieval.
 
 ## ScenarioSystem
 
-Add `InventoryCondition` to a scenario condition list, assign the inventory service and set the item ID. The condition resolves successfully when an item with that ID is already stored or is added later.
+InventoryCondition resolves when at least one unit with the configured Item ID is stored or added later. InventoryService.GetItemCount(itemId) returns the total unit count across stacks.
 
 ## Extension point
 
-A different VR framework can be integrated by implementing `IInventoryRigAdapter`; the inventory core and UI do not reference Hurricane VR.
+A different VR framework can be integrated by implementing IInventoryRigAdapter; the inventory core and UI do not reference Hurricane VR.

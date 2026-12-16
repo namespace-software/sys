@@ -1,26 +1,20 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace _Core.Inventory.UI
 {
     /// <summary>
-    /// Displays inventory contents using preconfigured slots or generated slot prefabs.
+    /// Displays inventory stacks using preconfigured slots or generated slot prefabs.
     /// </summary>
     public sealed class InventoryView : MonoBehaviour
     {
-        public enum SlotCreationMode
-        {
-            Preconfigured,
-            GenerateFromPrefab
-        }
+        public enum SlotCreationMode { Preconfigured, GenerateFromPrefab }
 
         [SerializeField] private InventoryService _inventory;
         [SerializeField] private Transform _slotsContainer;
         [SerializeField] private SlotCreationMode _slotCreationMode;
         [SerializeField] private InventorySlotView _slotPrefab;
-        [SerializeField] private TMP_Text _capacityLabel;
         [SerializeField] private Button _storeLeftButton;
         [SerializeField] private Button _storeRightButton;
 
@@ -29,27 +23,18 @@ namespace _Core.Inventory.UI
         private void OnEnable()
         {
             if (_inventory)
-            {
-                _inventory.OnItemAdded += HandleInventoryChanged;
-                _inventory.OnItemRemoved += HandleInventoryChanged;
-            }
-
+                _inventory.OnChanged += HandleInventoryChanged;
             if (_storeLeftButton)
                 _storeLeftButton.onClick.AddListener(StoreLeft);
             if (_storeRightButton)
                 _storeRightButton.onClick.AddListener(StoreRight);
-
             Refresh();
         }
 
         private void OnDisable()
         {
             if (_inventory)
-            {
-                _inventory.OnItemAdded -= HandleInventoryChanged;
-                _inventory.OnItemRemoved -= HandleInventoryChanged;
-            }
-
+                _inventory.OnChanged -= HandleInventoryChanged;
             if (_storeLeftButton)
                 _storeLeftButton.onClick.RemoveListener(StoreLeft);
             if (_storeRightButton)
@@ -62,7 +47,6 @@ namespace _Core.Inventory.UI
                 return;
 
             PrepareSlots();
-
             int visibleSlots = Mathf.Min(_slots.Count, _inventory.Capacity);
             for (int i = 0; i < _slots.Count; i++)
             {
@@ -74,27 +58,22 @@ namespace _Core.Inventory.UI
                 }
 
                 slot.gameObject.SetActive(true);
-                InventoryItem item = i < _inventory.Items.Count ? _inventory.Items[i] : null;
-
-                if (item)
-                    slot.Bind(item, () => _inventory.TryRetrieveItem(item));
+                InventoryStack stack = i < _inventory.Items.Count ? _inventory.Items[i] : null;
+                if (stack != null)
+                    slot.Bind(stack, () => _inventory.TryRetrieveItem(stack));
                 else
                     slot.BindEmpty();
             }
 
-            if (_capacityLabel)
-                _capacityLabel.text = $"{_inventory.Items.Count} / {_inventory.Capacity}";
-
             if (_storeLeftButton)
-                _storeLeftButton.interactable = _inventory.HasFreeSlots;
+                _storeLeftButton.interactable = CanStoreFromHand(InventoryHand.Left);
             if (_storeRightButton)
-                _storeRightButton.interactable = _inventory.HasFreeSlots;
+                _storeRightButton.interactable = CanStoreFromHand(InventoryHand.Right);
         }
 
         private void PrepareSlots()
         {
             _slots.Clear();
-
             if (_slotCreationMode == SlotCreationMode.Preconfigured)
             {
                 _slots.AddRange(_slotsContainer.GetComponentsInChildren<InventorySlotView>(true));
@@ -104,26 +83,31 @@ namespace _Core.Inventory.UI
             if (!_slotPrefab)
                 return;
 
-            for (int i = _slotsContainer.childCount - 1; i >= 0; i--)
-                Destroy(_slotsContainer.GetChild(i).gameObject);
-
-            for (int i = 0; i < _inventory.Capacity; i++)
-                _slots.Add(Instantiate(_slotPrefab, _slotsContainer));
+            if (_slots.Count != _inventory.Capacity)
+            {
+                for (int i = _slotsContainer.childCount - 1; i >= 0; i--)
+                    Destroy(_slotsContainer.GetChild(i).gameObject);
+                for (int i = 0; i < _inventory.Capacity; i++)
+                    _slots.Add(Instantiate(_slotPrefab, _slotsContainer));
+            }
+            else
+            {
+                _slots.AddRange(_slotsContainer.GetComponentsInChildren<InventorySlotView>(true));
+            }
         }
 
-        private void HandleInventoryChanged(InventoryItem item)
+        private bool CanStoreFromHand(InventoryHand hand)
+        {
+            return _inventory.TryGetHeldItem(hand, out InventoryItem item) &&
+                   item && _inventory.CanStoreItem(item);
+        }
+
+        private void HandleInventoryChanged()
         {
             Refresh();
         }
 
-        private void StoreLeft()
-        {
-            _inventory.TryStoreHeldItem(InventoryHand.Left);
-        }
-
-        private void StoreRight()
-        {
-            _inventory.TryStoreHeldItem(InventoryHand.Right);
-        }
+        private void StoreLeft() => _inventory.TryStoreHeldItem(InventoryHand.Left);
+        private void StoreRight() => _inventory.TryStoreHeldItem(InventoryHand.Right);
     }
 }
