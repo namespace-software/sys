@@ -35,6 +35,12 @@ namespace _Core.UI.RadialMenu
         private int _selectedIndex = -1;
 
         public int SelectedIndex => _selectedIndex;
+        public bool IsOpen => _menuRect && _menuRect.gameObject.activeSelf;
+        public bool CloseOnSelection
+        {
+            get => _closeOnSelection;
+            set => _closeOnSelection = value;
+        }
         public RadialMenuItemData SelectedItem =>
             _selectedIndex >= 0 && _selectedIndex < _items.Count ? _items[_selectedIndex] : null;
 
