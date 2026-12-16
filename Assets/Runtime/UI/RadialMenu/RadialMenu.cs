@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.InputSystem;
 
 namespace _Core.UI.RadialMenu
 {
@@ -10,8 +9,8 @@ namespace _Core.UI.RadialMenu
     public sealed class RadialMenuItemSelectedEvent : UnityEvent<RadialMenuItemData> { }
 
     /// <summary>
-    /// Reusable radial menu for selecting an entry by pointing from its center.
-    /// Mouse input is handled internally; other input devices can call SetSelectionDirection.
+    /// Reusable radial menu controlled through Unity UI pointer events.
+    /// Compatible with HVRUIPointer and other EventSystem-based UI pointers.
     /// </summary>
     public sealed class RadialMenu : MonoBehaviour
     {
@@ -23,12 +22,9 @@ namespace _Core.UI.RadialMenu
         [Header("Layout")]
         [SerializeField, Min(0f)] private float _radius = 180f;
         [SerializeField] private float _startAngle;
-        [SerializeField, Range(0f, 1f)] private float _deadZone = 0.15f;
 
-        [Header("Input")]
-        [SerializeField] private bool _confirmOnMouseClick = true;
+        [Header("Behaviour")]
         [SerializeField] private bool _closeOnSelection = true;
-        [SerializeField] private bool _closeOnRightClick = true;
 
         [Header("Events")]
         [SerializeField] private UnityEvent<int> _onSelectionChanged;
@@ -44,32 +40,6 @@ namespace _Core.UI.RadialMenu
 
         public event Action<int> SelectionChanged;
         public event Action<RadialMenuItemData> ItemSelected;
-
-        private void Update()
-        {
-            if (!isActiveAndEnabled || !_menuRect || !_menuRect.gameObject.activeInHierarchy)
-                return;
-
-            Mouse mouse = Mouse.current;
-            if (mouse == null)
-                return;
-
-            Camera eventCamera = GetEventCamera();
-            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                    _menuRect, mouse.position.ReadValue(), eventCamera, out Vector2 localPoint))
-            {
-                SetSelectionDirection(localPoint / Mathf.Max(_radius, 1f));
-            }
-
-            if (_closeOnRightClick && mouse.rightButton.wasPressedThisFrame)
-            {
-                Close();
-                return;
-            }
-
-            if (_confirmOnMouseClick && mouse.leftButton.wasPressedThisFrame)
-                ConfirmSelection();
-        }
 
         /// <summary>
         /// Replaces the menu entries. Call before Open or while the menu is open.
@@ -126,24 +96,19 @@ namespace _Core.UI.RadialMenu
         }
 
         /// <summary>
-        /// Updates selection from a direction relative to the menu center.
-        /// Use this from a gamepad stick or VR pointer adapter.
+        /// Selects an entry. Called by RadialMenuItemView when a UI pointer hovers it.
         /// </summary>
-        public void SetSelectionDirection(Vector2 direction)
+        internal void SelectItem(int index)
         {
-            if (_items.Count == 0 || direction.sqrMagnitude <= _deadZone * _deadZone)
-            {
-                ClearSelection();
+            if (index < 0 || index >= _items.Count)
                 return;
-            }
 
-            float angle = Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg;
-            float sectorAngle = 360f / _items.Count;
-            int index = Mathf.RoundToInt(Mathf.DeltaAngle(_startAngle, angle) / sectorAngle);
-            index = (index % _items.Count + _items.Count) % _items.Count;
             SetSelectedIndex(index);
         }
 
+        /// <summary>
+        /// Confirms the currently highlighted entry.
+        /// </summary>
         public void ConfirmSelection()
         {
             RadialMenuItemData item = SelectedItem;
@@ -174,7 +139,7 @@ namespace _Core.UI.RadialMenu
             for (int i = 0; i < _items.Count; i++)
             {
                 RadialMenuItemView view = Instantiate(_itemPrefab, _itemsContainer);
-                view.Bind(_items[i]);
+                view.Bind(_items[i], this, i);
 
                 float angle = (_startAngle + sectorAngle * i) * Mathf.Deg2Rad;
                 RectTransform rect = view.transform as RectTransform;
@@ -215,15 +180,6 @@ namespace _Core.UI.RadialMenu
 
             SelectionChanged?.Invoke(-1);
             _onSelectionChanged?.Invoke(-1);
-        }
-
-        private Camera GetEventCamera()
-        {
-            Canvas canvas = _menuRect ? _menuRect.GetComponentInParent<Canvas>() : null;
-            if (!canvas || canvas.renderMode == RenderMode.ScreenSpaceOverlay)
-                return null;
-
-            return canvas.worldCamera;
         }
     }
 }
