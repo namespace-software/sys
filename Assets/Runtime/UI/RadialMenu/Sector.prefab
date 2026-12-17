@@ -86,12 +86,12 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 0}
+  m_TargetGraphic: {fileID: 4452864552900925190}
   _icon: {fileID: 0}
   _title: {fileID: 0}
   _initialTitle: Sector
   _initialIcon: {fileID: 0}
-  _selectionBackground: {fileID: 0}
+  _selectionBackground: {fileID: 4452864552900925190}
   _normalColor: {r: 1, g: 1, b: 1, a: 1}
   _selectedColor: {r: 0.35, g: 0.75, b: 1, a: 1}
   _pressedColor: {r: 0.2, g: 0.55, b: 0.85, a: 1}
