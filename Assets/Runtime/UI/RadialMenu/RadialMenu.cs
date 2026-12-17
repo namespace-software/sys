@@ -59,6 +59,11 @@ namespace _Core.UI.RadialMenu
             if (!_menuRect)
                 _menuRect = transform as RectTransform;
 
+        }
+
+        protected override void Start()
+        {
+            base.Start();
             RefreshSectors();
         }
 
