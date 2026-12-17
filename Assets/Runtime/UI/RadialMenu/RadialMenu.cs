@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 namespace _Core.UI.RadialMenu
 {
@@ -9,7 +12,7 @@ namespace _Core.UI.RadialMenu
     public sealed class RadialMenuItemSelectedEvent : UnityEvent<RadialMenuItemData> { }
 
     /// <summary>
-    /// Main radial menu control. Owns item data, sector generation and sector layout.
+    /// Main radial menu control. Owns item data, generated sector instances and sector layout.
     /// </summary>
     [AddComponentMenu("UI/Radial Menu/Radial Menu")]
     [DisallowMultipleComponent]
@@ -142,7 +145,10 @@ namespace _Core.UI.RadialMenu
             RefreshSectors();
         }
 
-        /// <summary>Creates one sector view per item under the menu's generated-sector container.</summary>
+        /// <summary>
+        /// Synchronizes generated sector instances with the item count.
+        /// Existing instances are preserved so their Inspector-authored content layout is not lost.
+        /// </summary>
         public void GenerateSectors()
         {
             EnsureMenuRect();
@@ -159,65 +165,74 @@ namespace _Core.UI.RadialMenu
                 return;
             }
 
-            ClearGeneratedSectors();
-            _sectorViews.Clear();
-
+            FindGeneratedContainer();
             Transform container = GetOrCreateGeneratedContainer();
 
-            for (int i = 0; i < _items.Count; i++)
+            while (_generatedSectorViews.Count > _items.Count)
             {
-                RadialMenuSectorView sector = Instantiate(_sectorPrefab, container, false);
-                sector.name = $"Sector_{i}";
-                ConfigureSectorRect(sector.transform as RectTransform);
+                int lastIndex = _generatedSectorViews.Count - 1;
+                RadialMenuSectorView sector = _generatedSectorViews[lastIndex];
+                _generatedSectorViews.RemoveAt(lastIndex);
+                _sectorViews.Remove(sector);
+                DestroySectorObject(sector ? sector.gameObject : null);
+            }
+
+            while (_generatedSectorViews.Count < _items.Count)
+            {
+                RadialMenuSectorView sector = CreateSectorInstance(container, _generatedSectorViews.Count);
+                if (!sector)
+                    break;
+
                 _generatedSectorViews.Add(sector);
                 _sectorViews.Add(sector);
             }
 
+            _sectorViews.RemoveAll(sector => !sector);
             BindSectorViews();
+            MarkGeneratedObjectsDirty();
         }
 
         /// <summary>Removes only sectors owned by this menu's generated container.</summary>
         public void ClearGeneratedSectors()
         {
             FindGeneratedContainer();
+
+            for (int i = 0; i < _generatedSectorViews.Count; i++)
+            {
+                RadialMenuSectorView sector = _generatedSectorViews[i];
+                if (sector)
+                    _sectorViews.Remove(sector);
+            }
+
             _generatedSectorViews.Clear();
 
-            if (_generatedContainer)
-            {
-                for (int i = 0; i < _generatedContainer.childCount; i++)
-                {
-                    RadialMenuSectorView sector = _generatedContainer.GetChild(i).GetComponent<RadialMenuSectorView>();
-                    if (sector)
-                        _sectorViews.Remove(sector);
-                }
+            if (!_generatedContainer)
+                return;
 
-                GameObject containerObject = _generatedContainer.gameObject;
-                _generatedContainer = null;
+            GameObject containerObject = _generatedContainer.gameObject;
+            _generatedContainer = null;
 
-                if (Application.isPlaying)
-                    Destroy(containerObject);
-                else
-                    DestroyImmediate(containerObject);
-            }
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+                Undo.DestroyObjectImmediate(containerObject);
+            else
+#endif
+                Destroy(containerObject);
         }
 
-        /// <summary>Rebinds data and reapplies geometry. Generates views when auto-generation is enabled.</summary>
+        /// <summary>Rebinds item data and reapplies geometry without changing content RectTransforms.</summary>
         public void RefreshSectors()
         {
             if (_autoGenerateSectors && _sectorPrefab)
             {
                 FindGeneratedContainer();
-                int generatedCount = _generatedContainer ? _generatedContainer.childCount : 0;
+                int generatedCount = _generatedSectorViews.Count;
 
-                if (generatedCount != _items.Count || _sectorViews.Count != _items.Count)
+                if (generatedCount != _items.Count)
                 {
                     GenerateSectors();
                     return;
                 }
-            }
-            else if (_autoGenerateSectors && !_sectorPrefab)
-            {
-                Debug.LogWarning("RadialMenu auto-generation is enabled, but Sector Prefab is not assigned. Using manually assigned sector views.", this);
             }
 
             BindSectorViews();
@@ -293,18 +308,21 @@ namespace _Core.UI.RadialMenu
                 return;
 
             Transform found = _menuRect.Find(GeneratedContainerName);
-            if (found)
-            {
-                _generatedContainer = found;
-                _generatedSectorViews.Clear();
+            _generatedContainer = found;
+            _generatedSectorViews.Clear();
 
-                for (int i = 0; i < found.childCount; i++)
-                {
-                    RadialMenuSectorView sector = found.GetChild(i).GetComponent<RadialMenuSectorView>();
-                    if (sector)
-                        _generatedSectorViews.Add(sector);
-                }
+            if (!found)
+                return;
+
+            for (int i = 0; i < found.childCount; i++)
+            {
+                RadialMenuSectorView sector = found.GetChild(i).GetComponent<RadialMenuSectorView>();
+                if (sector)
+                    _generatedSectorViews.Add(sector);
             }
+
+            _sectorViews.RemoveAll(sector => !sector || _generatedSectorViews.Contains(sector));
+            _sectorViews.AddRange(_generatedSectorViews);
         }
 
         private Transform GetOrCreateGeneratedContainer()
@@ -313,6 +331,10 @@ namespace _Core.UI.RadialMenu
                 return _generatedContainer;
 
             GameObject container = new GameObject(GeneratedContainerName, typeof(RectTransform));
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+                Undo.RegisterCreatedObjectUndo(container, "Create Radial Menu Sectors");
+#endif
             RectTransform rect = container.GetComponent<RectTransform>();
             rect.SetParent(_menuRect, false);
             rect.anchorMin = Vector2.zero;
@@ -322,6 +344,47 @@ namespace _Core.UI.RadialMenu
             rect.pivot = new Vector2(0.5f, 0.5f);
             _generatedContainer = rect;
             return _generatedContainer;
+        }
+
+        private RadialMenuSectorView CreateSectorInstance(Transform container, int index)
+        {
+            RadialMenuSectorView sector;
+
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+            {
+                GameObject instance = PrefabUtility.InstantiatePrefab(_sectorPrefab.gameObject, container) as GameObject;
+                if (!instance)
+                    return null;
+
+                Undo.RegisterCreatedObjectUndo(instance, "Generate Radial Menu Sector");
+                sector = instance.GetComponent<RadialMenuSectorView>();
+            }
+            else
+#endif
+            {
+                sector = Instantiate(_sectorPrefab, container, false);
+            }
+
+            if (!sector)
+                return null;
+
+            sector.name = $"Sector_{index}";
+            ConfigureSectorRect(sector.transform as RectTransform);
+            return sector;
+        }
+
+        private void DestroySectorObject(GameObject sectorObject)
+        {
+            if (!sectorObject)
+                return;
+
+#if UNITY_EDITOR
+            if (!Application.isPlaying)
+                Undo.DestroyObjectImmediate(sectorObject);
+            else
+#endif
+                Destroy(sectorObject);
         }
 
         private void BindSectorViews()
@@ -369,16 +432,7 @@ namespace _Core.UI.RadialMenu
             float sectorAngle = _arcAngle / count;
             float direction = _clockwise ? 1f : -1f;
             float sectorStartAngle = _startAngle + direction * sectorAngle * index;
-
             graphic.SetSector(sectorStartAngle, sectorAngle, _clockwise, _innerRadius, _outerRadius, _sectorGap);
-
-            float middleAngle = sectorStartAngle + direction * sectorAngle * 0.5f;
-            float middleRadius = (_innerRadius + _outerRadius) * 0.5f;
-            Vector2 contentPosition = new Vector2(
-                Mathf.Sin(middleAngle * Mathf.Deg2Rad),
-                Mathf.Cos(middleAngle * Mathf.Deg2Rad)) * middleRadius;
-
-            sector.SetContentPosition(contentPosition);
         }
 
         private static void ConfigureSectorRect(RectTransform rect)
@@ -394,6 +448,24 @@ namespace _Core.UI.RadialMenu
             rect.anchoredPosition = Vector2.zero;
             rect.localRotation = Quaternion.identity;
             rect.localScale = Vector3.one;
+        }
+
+        private void MarkGeneratedObjectsDirty()
+        {
+#if UNITY_EDITOR
+            if (Application.isPlaying)
+                return;
+
+            EditorUtility.SetDirty(this);
+            if (_generatedContainer)
+                EditorUtility.SetDirty(_generatedContainer);
+
+            for (int i = 0; i < _generatedSectorViews.Count; i++)
+            {
+                if (_generatedSectorViews[i])
+                    EditorUtility.SetDirty(_generatedSectorViews[i]);
+            }
+#endif
         }
 
         private void SetSelectedIndex(int index)

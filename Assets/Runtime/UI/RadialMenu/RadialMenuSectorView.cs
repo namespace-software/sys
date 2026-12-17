@@ -12,7 +12,7 @@ namespace _Core.UI.RadialMenu
 
     /// <summary>
     /// Displays and handles interaction for one radial-menu sector.
-    /// Owns its content and visual state, but does not calculate sector geometry.
+    /// Content placement is authored directly through the child RectTransforms in the Inspector.
     /// </summary>
     [AddComponentMenu("UI/Radial Menu/Sector View")]
     [DisallowMultipleComponent]
@@ -120,15 +120,6 @@ namespace _Core.UI.RadialMenu
             _menu = null;
             _index = -1;
             SetSelected(false);
-        }
-
-        public void SetContentPosition(Vector2 position)
-        {
-            if (_icon && _icon.transform is RectTransform iconRect)
-                iconRect.anchoredPosition = position + Vector2.up * 24f;
-
-            if (_title && _title.transform is RectTransform titleRect)
-                titleRect.anchoredPosition = position - Vector2.up * 24f;
         }
 
         public void SetSelected(bool selected)

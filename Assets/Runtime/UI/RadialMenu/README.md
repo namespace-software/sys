@@ -7,12 +7,15 @@ A reusable uGUI radial selector. It has no dependency on Inventory or a specific
 1. Create a uGUI object with a centered RectTransform and add `RadialMenu`.
 2. Assign its Menu Rect (or leave it empty to use this object's RectTransform).
 3. Assign the `Sector.prefab` (or another prefab containing `RadialMenuSectorView` and `RadialMenuSectorGraphic`) to **Sector Prefab**.
-4. Keep **Auto Generate Sectors** enabled. The menu creates one sector view for each item.
-5. Configure **Start Angle**, **Arc Angle**, **Clockwise**, **Inner Radius**, **Outer Radius** and **Sector Gap**.
-6. Add entries to **Items**. Each entry contains a title and optional icon.
-7. Configure the sector prefab's icon and title references. The `RadialMenuSectorGraphic` should be on the same GameObject as `RadialMenuSectorView`.
-8. Keep the menu root inactive initially if it should start hidden. Call `Open()` to show it.
-9. Make sure the scene has an EventSystem and the Canvas has a GraphicRaycaster. For VR, configure `HVRUIPointer` to target this Canvas.
+4. Keep **Auto Generate Sectors** enabled.
+5. Add entries to **Items**.
+6. In the Radial Menu Inspector, click **Generate Sectors**. The generated sector instances are created in the scene and saved with it.
+7. Expand `__GeneratedSectors` in the Hierarchy. Select each `Sector_N` and position/resize its icon and title child RectTransforms manually in the Inspector.
+8. Configure the menu's **Start Angle**, **Arc Angle**, **Clockwise**, **Inner Radius**, **Outer Radius** and **Sector Gap**. Click **Refresh Sectors** after changing the item list or layout values in edit mode.
+9. Keep the menu root inactive initially if it should start hidden. Call `Open()` to show it.
+10. Make sure the scene has an EventSystem and the Canvas has a GraphicRaycaster. For VR, configure `HVRUIPointer` to target this Canvas.
+
+The editor buttons are explicit operations: generation synchronizes the number of scene instances with the item count, refresh updates bindings and sector geometry, and clear removes the generated container. Existing sector instances are retained whenever possible, so manual content placement is preserved. The Sector prefab asset is not modified.
 
 When auto-generation is disabled, assign pre-placed sector views to **Sector Views** manually. The menu still applies the configured geometry to their `RadialMenuSectorGraphic` components.
 
@@ -25,7 +28,7 @@ When auto-generation is disabled, assign pre-placed sector views to **Sector Vie
 - `Inner Radius` and `Outer Radius` define the ring thickness.
 - `Sector Gap` is measured in Canvas units and is converted to an angular inset by the graphic.
 
-The menu does not use a separate layout group. It configures each sector's geometry through `RadialMenuSectorGraphic.SetSector()`.
+The menu configures sector geometry through `RadialMenuSectorGraphic.SetSector()`. It does not position the title or icon; those child RectTransforms are authored manually per generated instance.
 
 ## Usage
 
@@ -65,10 +68,10 @@ public sealed class ToolPicker : MonoBehaviour
 
 ## Public API
 
-- `SetItems(items)` replaces the data list and refreshes the sector views.
-- `GenerateSectors()` recreates generated views from the assigned prefab.
+- `SetItems(items)` replaces the item list and refreshes the sector views.
+- `GenerateSectors()` synchronizes generated scene instances with the item count without recreating retained sectors.
 - `ClearGeneratedSectors()` removes only views created by this menu.
-- `RefreshSectors()` reapplies item data and geometry.
+- `RefreshSectors()` reapplies item data and geometry without changing content RectTransforms.
 - `GetItem(index)` returns item data by index.
 - `SelectItem(index)` or `SelectItem(item)` changes the highlighted entry.
 - `ConfirmSelection()` confirms the highlighted entry.
