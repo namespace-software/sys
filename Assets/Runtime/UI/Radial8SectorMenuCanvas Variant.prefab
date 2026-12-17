@@ -124,6 +124,10 @@ PrefabInstance:
       propertyPath: _startAngle
       value: 180
       objectReference: {fileID: 0}
+    - target: {fileID: 6096124058397849392, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+      propertyPath: m_TargetGraphic
+      value: 
+      objectReference: {fileID: 5918227778769940791}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -134,6 +138,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4699221970188952775, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
   m_PrefabInstance: {fileID: 68356673415117266}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5918227778769940791 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5968147772342339813, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+  m_PrefabInstance: {fileID: 68356673415117266}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9718c160e531e44cbe1a70f802e04ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RadialMenuSectorGraphic
 --- !u!1001 &1920475356838969637
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -258,11 +273,26 @@ PrefabInstance:
       propertyPath: _startAngle
       value: 315
       objectReference: {fileID: 0}
+    - target: {fileID: 6096124058397849392, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+      propertyPath: m_TargetGraphic
+      value: 
+      objectReference: {fileID: 5221353044994050496}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+--- !u!114 &5221353044994050496 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5968147772342339813, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+  m_PrefabInstance: {fileID: 1920475356838969637}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9718c160e531e44cbe1a70f802e04ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RadialMenuSectorGraphic
 --- !u!224 &6597803495407330786 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4699221970188952775, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
@@ -392,11 +422,26 @@ PrefabInstance:
       propertyPath: _startAngle
       value: 225
       objectReference: {fileID: 0}
+    - target: {fileID: 6096124058397849392, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+      propertyPath: m_TargetGraphic
+      value: 
+      objectReference: {fileID: 7073481482917231510}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+--- !u!114 &7073481482917231510 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5968147772342339813, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+  m_PrefabInstance: {fileID: 3528872853243212659}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9718c160e531e44cbe1a70f802e04ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RadialMenuSectorGraphic
 --- !u!224 &8201035483338659764 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4699221970188952775, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
@@ -522,11 +567,26 @@ PrefabInstance:
       propertyPath: _startAngle
       value: 90
       objectReference: {fileID: 0}
+    - target: {fileID: 6096124058397849392, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+      propertyPath: m_TargetGraphic
+      value: 
+      objectReference: {fileID: 515620774880285259}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+--- !u!114 &515620774880285259 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5968147772342339813, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+  m_PrefabInstance: {fileID: 6193791560292506286}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9718c160e531e44cbe1a70f802e04ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RadialMenuSectorGraphic
 --- !u!224 &1495821661983669865 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4699221970188952775, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
@@ -656,11 +716,26 @@ PrefabInstance:
       propertyPath: _startAngle
       value: 270
       objectReference: {fileID: 0}
+    - target: {fileID: 6096124058397849392, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+      propertyPath: m_TargetGraphic
+      value: 
+      objectReference: {fileID: 1149275818854173177}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+--- !u!114 &1149275818854173177 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5968147772342339813, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+  m_PrefabInstance: {fileID: 6710383802427818268}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9718c160e531e44cbe1a70f802e04ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RadialMenuSectorGraphic
 --- !u!224 &2024068931516114395 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4699221970188952775, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
@@ -798,7 +873,15 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    - target: {fileID: 8950530297392637657, guid: 76dc7ec2351239d46bfcfe9234e328fc, type: 3}
+      propertyPath: m_BlockingMask.m_Bits
+      value: 3146551
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 2542592957591446798, guid: 76dc7ec2351239d46bfcfe9234e328fc, type: 3}
+    - {fileID: 2856546713402792413, guid: 76dc7ec2351239d46bfcfe9234e328fc, type: 3}
+    - {fileID: 2667200382565931739, guid: 76dc7ec2351239d46bfcfe9234e328fc, type: 3}
+    - {fileID: 2445076738899437064, guid: 76dc7ec2351239d46bfcfe9234e328fc, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 150389673657774622, guid: 76dc7ec2351239d46bfcfe9234e328fc, type: 3}
@@ -819,8 +902,216 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 150389673657774622, guid: 76dc7ec2351239d46bfcfe9234e328fc, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6597803495407330786}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7216807710330785707, guid: 76dc7ec2351239d46bfcfe9234e328fc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6598366333371051939}
+    - targetCorrespondingSourceObject: {fileID: 7216807710330785707, guid: 76dc7ec2351239d46bfcfe9234e328fc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7039229010574683489}
+    - targetCorrespondingSourceObject: {fileID: 6974427291532800888, guid: 76dc7ec2351239d46bfcfe9234e328fc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1219691545973703734}
+    - targetCorrespondingSourceObject: {fileID: 6974427291532800888, guid: 76dc7ec2351239d46bfcfe9234e328fc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6266684489972815181}
   m_SourcePrefab: {fileID: 100100000, guid: 76dc7ec2351239d46bfcfe9234e328fc, type: 3}
+--- !u!1 &678978017458756174 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6974427291532800888, guid: 76dc7ec2351239d46bfcfe9234e328fc, type: 3}
+  m_PrefabInstance: {fileID: 7612792302099474742}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1219691545973703734
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 678978017458756174}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9718c160e531e44cbe1a70f802e04ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RadialMenuSectorGraphic
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  _innerRadius: 100
+  _outerRadius: 250
+  _startAngle: 0
+  _endAngle: 90
+  _clockwise: 1
+  _gap: 4
+  _segmentsPerCircle: 120
+--- !u!114 &6266684489972815181
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 678978017458756174}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c5a1f2e8b7d4a9c91e3f5b2d8a60417, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_Core.UI.RadialMenu.RadialMenuSectorView
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 1219691545973703734}
+  _icon: {fileID: 0}
+  _title: {fileID: 0}
+  _initialTitle: Sector
+  _initialIcon: {fileID: 0}
+  _selectionBackground: {fileID: 0}
+  _normalColor: {r: 1, g: 1, b: 1, a: 1}
+  _selectedColor: {r: 0.35, g: 0.75, b: 1, a: 1}
+  _pressedColor: {r: 0.2, g: 0.55, b: 0.85, a: 1}
+  _disabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.5}
+  _initiallySelected: 0
+  _onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  _onPointerEnter:
+    m_PersistentCalls:
+      m_Calls: []
+  _onSelectionChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  _onTitleChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  _onDataBound:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!1 &973149308556060317 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7216807710330785707, guid: 76dc7ec2351239d46bfcfe9234e328fc, type: 3}
+  m_PrefabInstance: {fileID: 7612792302099474742}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6598366333371051939
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 973149308556060317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9718c160e531e44cbe1a70f802e04ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RadialMenuSectorGraphic
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  _innerRadius: 100
+  _outerRadius: 250
+  _startAngle: 0
+  _endAngle: 90
+  _clockwise: 1
+  _gap: 4
+  _segmentsPerCircle: 120
+--- !u!114 &7039229010574683489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 973149308556060317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c5a1f2e8b7d4a9c91e3f5b2d8a60417, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::_Core.UI.RadialMenu.RadialMenuSectorView
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 6598366333371051939}
+  _icon: {fileID: 0}
+  _title: {fileID: 0}
+  _initialTitle: Sector
+  _initialIcon: {fileID: 0}
+  _selectionBackground: {fileID: 0}
+  _normalColor: {r: 1, g: 1, b: 1, a: 1}
+  _selectedColor: {r: 0.35, g: 0.75, b: 1, a: 1}
+  _pressedColor: {r: 0.2, g: 0.55, b: 0.85, a: 1}
+  _disabledColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.5}
+  _initiallySelected: 0
+  _onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  _onPointerEnter:
+    m_PersistentCalls:
+      m_Calls: []
+  _onSelectionChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  _onTitleChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  _onDataBound:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!224 &7759799873686575912 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 150389673657774622, guid: 76dc7ec2351239d46bfcfe9234e328fc, type: 3}
@@ -946,11 +1237,26 @@ PrefabInstance:
       propertyPath: _startAngle
       value: 135
       objectReference: {fileID: 0}
+    - target: {fileID: 6096124058397849392, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+      propertyPath: m_TargetGraphic
+      value: 
+      objectReference: {fileID: 3400831938486865936}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+--- !u!114 &3400831938486865936 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5968147772342339813, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
+  m_PrefabInstance: {fileID: 9070584341088770293}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9718c160e531e44cbe1a70f802e04ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RadialMenuSectorGraphic
 --- !u!224 &4384198289088838706 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4699221970188952775, guid: 29e9a8c0e488ea74ea048641953408a6, type: 3}
