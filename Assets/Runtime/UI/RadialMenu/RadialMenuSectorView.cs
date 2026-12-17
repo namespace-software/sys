@@ -54,6 +54,7 @@ namespace _Core.UI.RadialMenu
         private RadialMenu _menu;
         private int _index;
         private bool _initialized;
+        private Color _baseGraphicColor = Color.white;
 
         protected override void Awake()
         {
@@ -62,6 +63,9 @@ namespace _Core.UI.RadialMenu
 
             if (!targetGraphic && _selectionBackground)
                 targetGraphic = _selectionBackground;
+
+            if (_selectionBackground)
+                _baseGraphicColor = _selectionBackground.color;
 
             base.Awake();
 
@@ -214,7 +218,7 @@ namespace _Core.UI.RadialMenu
             if (!_selectionBackground)
                 return;
 
-            Color targetColor = _normalColor;
+            Color targetColor = _baseGraphicColor;
 
             if (!IsInteractable())
                 targetColor = _disabledColor;
