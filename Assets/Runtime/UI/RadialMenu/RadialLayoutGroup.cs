@@ -22,43 +22,43 @@ namespace _Core.UI.RadialMenu
         public float Radius
         {
             get => _radius;
-            set { if (Mathf.Approximately(_radius, value)) return; _radius = Mathf.Max(0f, value); SetDirty(); }
+            set { if (Mathf.Approximately(_radius, value)) return; _radius = Mathf.Max(0f, value); MarkLayoutDirty(); }
         }
 
         public float ChildWidth
         {
             get => _childWidth;
-            set { if (Mathf.Approximately(_childWidth, value)) return; _childWidth = Mathf.Max(0f, value); SetDirty(); }
+            set { if (Mathf.Approximately(_childWidth, value)) return; _childWidth = Mathf.Max(0f, value); MarkLayoutDirty(); }
         }
 
         public float ChildHeight
         {
             get => _childHeight;
-            set { if (Mathf.Approximately(_childHeight, value)) return; _childHeight = Mathf.Max(0f, value); SetDirty(); }
+            set { if (Mathf.Approximately(_childHeight, value)) return; _childHeight = Mathf.Max(0f, value); MarkLayoutDirty(); }
         }
 
         public float StartAngle
         {
             get => _startAngle;
-            set { if (Mathf.Approximately(_startAngle, value)) return; _startAngle = value; SetDirty(); }
+            set { if (Mathf.Approximately(_startAngle, value)) return; _startAngle = value; MarkLayoutDirty(); }
         }
 
         public bool Clockwise
         {
             get => _clockwise;
-            set { if (_clockwise == value) return; _clockwise = value; SetDirty(); }
+            set { if (_clockwise == value) return; _clockwise = value; MarkLayoutDirty(); }
         }
 
         public bool RotateChildren
         {
             get => _rotateChildren;
-            set { if (_rotateChildren == value) return; _rotateChildren = value; SetDirty(); }
+            set { if (_rotateChildren == value) return; _rotateChildren = value; MarkLayoutDirty(); }
         }
 
         protected override void OnEnable()
         {
             base.OnEnable();
-            SetDirty();
+            MarkLayoutDirty();
         }
 
         protected override void OnDisable()
@@ -134,14 +134,14 @@ namespace _Core.UI.RadialMenu
         protected override void OnTransformChildrenChanged()
         {
             base.OnTransformChildrenChanged();
-            SetDirty();
+            MarkLayoutDirty();
         }
 
         protected override void OnRectTransformDimensionsChange()
         {
             base.OnRectTransformDimensionsChange();
             if (isActiveAndEnabled)
-                SetDirty();
+                MarkLayoutDirty();
         }
 
         protected override void OnValidate()
@@ -150,7 +150,7 @@ namespace _Core.UI.RadialMenu
             _radius = Mathf.Max(0f, _radius);
             _childWidth = Mathf.Max(0f, _childWidth);
             _childHeight = Mathf.Max(0f, _childHeight);
-            SetDirty();
+            MarkLayoutDirty();
         }
 
         private bool IsIgnored(RectTransform child)
