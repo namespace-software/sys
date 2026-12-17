@@ -6,14 +6,26 @@ A reusable uGUI radial selector. It has no dependency on Inventory or a specific
 
 1. Create a uGUI object with a centered RectTransform and add `RadialMenu`.
 2. Assign its Menu Rect (or leave it empty to use this object's RectTransform).
-3. Add the required number of `RadialMenuSectorView` objects as children. Place and size them manually in the scene or prefab.
-4. Assign those objects to the **Sector Views** list in `RadialMenu`.
-5. Add one entry per sector to the **Items** list. Each entry contains a title and optional icon.
-6. Configure each sector view's icon, title and selection background references.
-7. Keep the menu root inactive initially if it should start hidden. Call `Open()` to show it.
-8. Make sure the scene has an EventSystem and the Canvas has a GraphicRaycaster. For VR, configure `HVRUIPointer` to target this Canvas.
+3. Assign the `Sector.prefab` (or another prefab containing `RadialMenuSectorView` and `RadialMenuSectorGraphic`) to **Sector Prefab**.
+4. Keep **Auto Generate Sectors** enabled. The menu creates one sector view for each item.
+5. Configure **Start Angle**, **Arc Angle**, **Clockwise**, **Inner Radius**, **Outer Radius** and **Sector Gap**.
+6. Add entries to **Items**. Each entry contains a title and optional icon.
+7. Configure the sector prefab's icon and title references. The `RadialMenuSectorGraphic` should be on the same GameObject as `RadialMenuSectorView`.
+8. Keep the menu root inactive initially if it should start hidden. Call `Open()` to show it.
+9. Make sure the scene has an EventSystem and the Canvas has a GraphicRaycaster. For VR, configure `HVRUIPointer` to target this Canvas.
 
-The component does not instantiate, destroy, resize or position sector views. The number and layout of sector views are controlled manually in the hierarchy/Inspector.
+When auto-generation is disabled, assign pre-placed sector views to **Sector Views** manually. The menu still applies the configured geometry to their `RadialMenuSectorGraphic` components.
+
+## Sector layout
+
+- `Arc Angle` is the total angular range occupied by the menu, clamped to 0–360 degrees.
+- The total arc is divided evenly between the current items.
+- `Start Angle` defines the first sector's leading edge. 0 degrees points up.
+- `Clockwise` controls the direction in which sectors are distributed.
+- `Inner Radius` and `Outer Radius` define the ring thickness.
+- `Sector Gap` is measured in Canvas units and is converted to an angular inset by the graphic.
+
+The menu does not use a separate layout group. It configures each sector's geometry through `RadialMenuSectorGraphic.SetSector()`.
 
 ## Usage
 
@@ -53,8 +65,10 @@ public sealed class ToolPicker : MonoBehaviour
 
 ## Public API
 
-- `SetItems(items)` replaces the data list and binds it to the pre-assigned sector views.
-- `RefreshSectors()` reapplies the Inspector-configured items to the assigned views.
+- `SetItems(items)` replaces the data list and refreshes the sector views.
+- `GenerateSectors()` recreates generated views from the assigned prefab.
+- `ClearGeneratedSectors()` removes only views created by this menu.
+- `RefreshSectors()` reapplies item data and geometry.
 - `GetItem(index)` returns item data by index.
 - `SelectItem(index)` or `SelectItem(item)` changes the highlighted entry.
 - `ConfirmSelection()` confirms the highlighted entry.

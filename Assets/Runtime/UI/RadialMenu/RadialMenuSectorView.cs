@@ -24,7 +24,7 @@ namespace _Core.UI.RadialMenu
         [SerializeField] private Sprite _initialIcon;
 
         [Header("Visuals")]
-        [SerializeField] private Image _selectionBackground;
+        [SerializeField] private Graphic _selectionBackground;
         [SerializeField] private Color _normalColor = Color.white;
         [SerializeField] private Color _selectedColor = new Color(0.35f, 0.75f, 1f, 1f);
         [SerializeField] private Color _pressedColor = new Color(0.2f, 0.55f, 0.85f, 1f);
@@ -58,7 +58,7 @@ namespace _Core.UI.RadialMenu
         protected override void Awake()
         {
             if (!_selectionBackground)
-                _selectionBackground = targetGraphic as Image;
+                _selectionBackground = targetGraphic;
 
             if (!targetGraphic && _selectionBackground)
                 targetGraphic = _selectionBackground;
@@ -80,8 +80,8 @@ namespace _Core.UI.RadialMenu
         {
             base.OnValidate();
 
-            if (!_selectionBackground && targetGraphic is Image image)
-                _selectionBackground = image;
+            if (!_selectionBackground && targetGraphic)
+                _selectionBackground = targetGraphic;
 
             if (!targetGraphic && _selectionBackground)
                 targetGraphic = _selectionBackground;

@@ -18,6 +18,28 @@ public class RadialMenuSectorGraphic : MaskableGraphic, ICanvasRaycastFilter
     [SerializeField, Min(0f)] private float _gap = 4f;
     [SerializeField, Min(1)] private int _segmentsPerCircle = 120;
 
+    /// <summary>
+    /// Configures this graphic to represent one sector in a radial menu.
+    /// Gap is measured in canvas units, not degrees.
+    /// </summary>
+    public void SetSector(
+        float startAngle,
+        float sweepAngle,
+        bool clockwise,
+        float innerRadius,
+        float outerRadius,
+        float gap)
+    {
+        _startAngle = startAngle;
+        _endAngle = startAngle + (clockwise ? 1f : -1f) * Mathf.Clamp(sweepAngle, 0f, 360f);
+        _clockwise = clockwise;
+        _innerRadius = Mathf.Max(0f, innerRadius);
+        _outerRadius = Mathf.Max(_innerRadius, outerRadius);
+        _gap = Mathf.Max(0f, gap);
+
+        SetVerticesDirty();
+    }
+
     public float InnerRadius
     {
         get => _innerRadius;
@@ -188,9 +210,14 @@ public class RadialMenuSectorGraphic : MaskableGraphic, ICanvasRaycastFilter
 
     private float GetAngleRange()
     {
-        return _clockwise
-            ? Mathf.Repeat(_endAngle - _startAngle, 360f)
-            : Mathf.Repeat(_startAngle - _endAngle, 360f);
+        float difference = _clockwise
+            ? _endAngle - _startAngle
+            : _startAngle - _endAngle;
+
+        if (Mathf.Abs(difference) >= 359.999f)
+            return 360f;
+
+        return Mathf.Repeat(difference, 360f);
     }
 
     protected override void OnRectTransformDimensionsChange()
