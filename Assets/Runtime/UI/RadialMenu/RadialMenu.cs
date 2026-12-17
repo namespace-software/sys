@@ -186,6 +186,7 @@ namespace _Core.UI.RadialMenu
                 return;
             }
 
+            CollectGeneratedSectors();
             ClearGeneratedSectors();
             _sectorViews.Clear();
 
@@ -206,6 +207,8 @@ namespace _Core.UI.RadialMenu
         /// </summary>
         public void ClearGeneratedSectors()
         {
+            CollectGeneratedSectors();
+
             for (int i = 0; i < _generatedSectorViews.Count; i++)
             {
                 RadialMenuSectorView sector = _generatedSectorViews[i];
@@ -228,6 +231,9 @@ namespace _Core.UI.RadialMenu
         /// </summary>
         public void RefreshSectors()
         {
+            if (_autoGenerateSectors && _sectorPrefab)
+                CollectGeneratedSectors();
+
             if (_autoGenerateSectors && _sectorPrefab)
             {
                 if (_generatedSectorViews.Count != _items.Count)
@@ -302,6 +308,29 @@ namespace _Core.UI.RadialMenu
 
             if (_closeOnSelection)
                 Close();
+        }
+
+        private void CollectGeneratedSectors()
+        {
+            if (!_menuRect)
+                return;
+
+            _generatedSectorViews.Clear();
+
+            for (int i = 0; i < _menuRect.childCount; i++)
+            {
+                Transform child = _menuRect.GetChild(i);
+                if (!child.name.StartsWith("Sector_", StringComparison.Ordinal))
+                    continue;
+
+                RadialMenuSectorView sector = child.GetComponent<RadialMenuSectorView>();
+                if (!sector)
+                    continue;
+
+                _generatedSectorViews.Add(sector);
+                if (!_sectorViews.Contains(sector))
+                    _sectorViews.Add(sector);
+            }
         }
 
         private void BindSectorViews()
