@@ -320,8 +320,11 @@ namespace _Core.UI.RadialMenu
             for (int i = 0; i < found.childCount; i++)
             {
                 RadialMenuSectorView sector = found.GetChild(i).GetComponent<RadialMenuSectorView>();
-                if (sector)
-                    _generatedSectorViews.Add(sector);
+                if (!sector)
+                    continue;
+
+                _sectorViews.Remove(sector);
+                _generatedSectorViews.Add(sector);
             }
 
             _sectorViews.RemoveAll(sector => !sector);
