@@ -9,17 +9,18 @@ namespace _Core.UI.RadialMenu
     [Serializable]
     public sealed class RadialMenuItemData
     {
-        [SerializeField] private string _id;
         [SerializeField] private string _title;
         [SerializeField] private Sprite _icon;
 
-        public string Id => _id;
         public string Title => _title;
         public Sprite Icon => _icon;
 
-        public RadialMenuItemData(string id, string title, Sprite icon = null)
+        public RadialMenuItemData()
         {
-            _id = id;
+        }
+
+        public RadialMenuItemData(string title, Sprite icon = null)
+        {
             _title = title;
             _icon = icon;
         }
