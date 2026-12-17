@@ -1,4 +1,5 @@
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace _Core.UI.RadialMenu.Editor
@@ -44,7 +45,7 @@ namespace _Core.UI.RadialMenu.Editor
                 Undo.RegisterFullObjectHierarchyUndo(menu.gameObject, undoName);
                 action(menu);
                 EditorUtility.SetDirty(menu);
-                PrefabStageUtility.GetCurrentPrefabStage()?.scene.MarkDirty();
+                EditorSceneManager.MarkSceneDirty(menu.gameObject.scene);
             }
         }
     }

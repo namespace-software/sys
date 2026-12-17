@@ -307,6 +307,9 @@ namespace _Core.UI.RadialMenu
             if (!_menuRect)
                 return;
 
+            for (int i = 0; i < _generatedSectorViews.Count; i++)
+                _sectorViews.Remove(_generatedSectorViews[i]);
+
             Transform found = _menuRect.Find(GeneratedContainerName);
             _generatedContainer = found;
             _generatedSectorViews.Clear();
@@ -321,7 +324,7 @@ namespace _Core.UI.RadialMenu
                     _generatedSectorViews.Add(sector);
             }
 
-            _sectorViews.RemoveAll(sector => !sector || _generatedSectorViews.Contains(sector));
+            _sectorViews.RemoveAll(sector => !sector);
             _sectorViews.AddRange(_generatedSectorViews);
         }
 
