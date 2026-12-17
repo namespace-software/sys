@@ -8,7 +8,7 @@ A reusable uGUI radial selector. It has no dependency on Inventory or a specific
 2. Assign its Menu Rect (or leave it empty to use this object's RectTransform).
 3. Add the required number of `RadialMenuSectorView` objects as children. Place and size them manually in the scene or prefab.
 4. Assign those objects to the **Sector Views** list in `RadialMenu`.
-5. Add one entry per sector to the **Items** list. Each entry contains an ID, title and optional icon.
+5. Add one entry per sector to the **Items** list. Each entry contains a title and optional icon.
 6. Configure each sector view's icon, title and selection background references.
 7. Keep the menu root inactive initially if it should start hidden. Call `Open()` to show it.
 8. Make sure the scene has an EventSystem and the Canvas has a GraphicRaycaster. For VR, configure `HVRUIPointer` to target this Canvas.
@@ -32,8 +32,8 @@ public sealed class ToolPicker : MonoBehaviour
     {
         _menu.SetItems(new List<RadialMenuItemData>
         {
-            new RadialMenuItemData("hammer", "Hammer", _hammerIcon),
-            new RadialMenuItemData("wrench", "Wrench", _wrenchIcon)
+            new RadialMenuItemData("Hammer", _hammerIcon),
+            new RadialMenuItemData("Wrench", _wrenchIcon)
         });
 
         _menu.ItemSelected += HandleItemSelected;
@@ -46,7 +46,7 @@ public sealed class ToolPicker : MonoBehaviour
 
     private void HandleItemSelected(RadialMenuItemData item)
     {
-        Debug.Log($"Selected: {item.Id}");
+        Debug.Log($"Selected: {item.Title}");
     }
 }
 ```
