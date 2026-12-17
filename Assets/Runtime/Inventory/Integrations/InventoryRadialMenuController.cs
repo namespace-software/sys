@@ -18,8 +18,8 @@ namespace _Core.Inventory.Integrations
         [SerializeField] private bool _closeAfterSuccessfulRetrieval = true;
 
         private readonly List<RadialMenuItemData> _menuItems = new List<RadialMenuItemData>();
-        private readonly Dictionary<string, InventoryStack> _stacksByMenuItemId =
-            new Dictionary<string, InventoryStack>();
+        private readonly Dictionary<RadialMenuItemData, InventoryStack> _stacksByMenuItem =
+            new Dictionary<RadialMenuItemData, InventoryStack>();
 
         private bool _previousCloseOnSelection;
 
@@ -80,7 +80,7 @@ namespace _Core.Inventory.Integrations
                 return;
 
             _menuItems.Clear();
-            _stacksByMenuItemId.Clear();
+            _stacksByMenuItem.Clear();
 
             IReadOnlyList<InventoryStack> stacks = _inventory.Items;
             for (int i = 0; i < stacks.Count; i++)
@@ -89,13 +89,13 @@ namespace _Core.Inventory.Integrations
                 if (stack == null || !stack.Item || stack.Count <= 0)
                     continue;
 
-                string menuItemId = i.ToString();
                 string title = stack.MaxStackSize > 1
                     ? $"{stack.DisplayName} ({stack.Count})"
                     : stack.DisplayName;
 
-                _menuItems.Add(new RadialMenuItemData(menuItemId, title, stack.Icon));
-                _stacksByMenuItemId.Add(menuItemId, stack);
+                RadialMenuItemData menuItem = new RadialMenuItemData(title, stack.Icon);
+                _menuItems.Add(menuItem);
+                _stacksByMenuItem.Add(menuItem, stack);
             }
 
             _radialMenu.SetItems(_menuItems);
@@ -109,7 +109,7 @@ namespace _Core.Inventory.Integrations
         private void HandleItemSelected(RadialMenuItemData menuItem)
         {
             if (menuItem == null ||
-                !_stacksByMenuItemId.TryGetValue(menuItem.Id, out InventoryStack stack))
+                !_stacksByMenuItem.TryGetValue(menuItem, out InventoryStack stack))
                 return;
 
             if (_inventory.TryRetrieveItem(stack) && _closeAfterSuccessfulRetrieval)
