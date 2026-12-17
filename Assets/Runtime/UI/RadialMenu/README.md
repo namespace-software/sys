@@ -68,3 +68,19 @@ Call `InventoryRadialMenuController.Open()` from your VR input action. The contr
 The menu refreshes automatically when `InventoryService.OnChanged` fires. If retrieval fails (for example, both hands are occupied), the menu stays open so the player can try another entry. On successful retrieval it closes when `Close After Successful Retrieval` is enabled.
 
 Do not attach the controller to the inactive menu root: it must remain enabled to listen for inventory changes and menu selection events.
+
+
+## Radial Layout Group
+
+Add `RadialLayoutGroup` to the `ItemsContainer` object. It works similarly to `HorizontalLayoutGroup` / `VerticalLayoutGroup`: direct child RectTransforms are laid out automatically whenever children are added or removed.
+
+Settings:
+- **Radius** — distance from the center to each child.
+- **Child Width / Height** — size assigned to each child RectTransform.
+- **Start Angle** — angle of the first child; 0 degrees is at the top.
+- **Clockwise** — controls the direction in which children are arranged.
+- **Rotate Children** — rotates each child to follow its radial position.
+
+When `RadialMenu` finds this component on `ItemsContainer`, it leaves positioning to the layout group. Without it, the menu uses its built-in radial positioning as a fallback.
+
+The layout group arranges child objects; it does not generate wedge-shaped meshes. Each child can use a custom sector Graphic or a prepared sector sprite for its visual shape.
