@@ -386,6 +386,13 @@ namespace _Core.UI.RadialMenu
                 _innerRadius,
                 _outerRadius,
                 _sectorGap);
+
+            float middleAngle = sectorStartAngle + direction * sectorAngle * 0.5f;
+            float middleRadius = (_innerRadius + _outerRadius) * 0.5f;
+            Vector2 contentPosition = new Vector2(
+                Mathf.Sin(middleAngle * Mathf.Deg2Rad),
+                Mathf.Cos(middleAngle * Mathf.Deg2Rad)) * middleRadius;
+            sector.SetContentPosition(contentPosition);
         }
 
         private static void ConfigureSectorRect(RectTransform rect)
