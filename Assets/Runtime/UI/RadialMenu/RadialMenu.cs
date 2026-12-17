@@ -187,6 +187,7 @@ namespace _Core.UI.RadialMenu
             }
 
             ClearGeneratedSectors();
+            _sectorViews.Clear();
 
             for (int i = 0; i < _items.Count; i++)
             {
