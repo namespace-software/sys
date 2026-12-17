@@ -50,9 +50,6 @@ namespace _Core.Inventory.Integrations
             }
         }
 
-        /// <summary>
-        /// Refreshes the entries and opens the menu.
-        /// </summary>
         public void Open()
         {
             Refresh();
@@ -92,18 +89,12 @@ namespace _Core.Inventory.Integrations
                 if (stack == null || !stack.Item || stack.Count <= 0)
                     continue;
 
-                // Use the slot index as the menu ID: different stacks can share an Item ID.
                 string menuItemId = i.ToString();
                 string title = stack.MaxStackSize > 1
                     ? $"{stack.DisplayName} ({stack.Count})"
                     : stack.DisplayName;
 
-                _menuItems.Add(new RadialMenuItemData(
-                    menuItemId,
-                    title,
-                    stack.Icon,
-                    $"{stack.Count} / {stack.MaxStackSize}"));
-
+                _menuItems.Add(new RadialMenuItemData(menuItemId, title, stack.Icon));
                 _stacksByMenuItemId.Add(menuItemId, stack);
             }
 
