@@ -22,37 +22,37 @@ namespace _Core.UI.RadialMenu
         public float Radius
         {
             get => _radius;
-            set { if (SetPropertyUtility.SetStruct(ref _radius, Mathf.Max(0f, value))) SetDirty(); }
+            set { if (Mathf.Approximately(_radius, value)) return; _radius = Mathf.Max(0f, value); SetDirty(); }
         }
 
         public float ChildWidth
         {
             get => _childWidth;
-            set { if (SetPropertyUtility.SetStruct(ref _childWidth, Mathf.Max(0f, value))) SetDirty(); }
+            set { if (Mathf.Approximately(_childWidth, value)) return; _childWidth = Mathf.Max(0f, value); SetDirty(); }
         }
 
         public float ChildHeight
         {
             get => _childHeight;
-            set { if (SetPropertyUtility.SetStruct(ref _childHeight, Mathf.Max(0f, value))) SetDirty(); }
+            set { if (Mathf.Approximately(_childHeight, value)) return; _childHeight = Mathf.Max(0f, value); SetDirty(); }
         }
 
         public float StartAngle
         {
             get => _startAngle;
-            set { if (SetPropertyUtility.SetStruct(ref _startAngle, value)) SetDirty(); }
+            set { if (Mathf.Approximately(_startAngle, value)) return; _startAngle = value; SetDirty(); }
         }
 
         public bool Clockwise
         {
             get => _clockwise;
-            set { if (SetPropertyUtility.SetStruct(ref _clockwise, value)) SetDirty(); }
+            set { if (_clockwise == value) return; _clockwise = value; SetDirty(); }
         }
 
         public bool RotateChildren
         {
             get => _rotateChildren;
-            set { if (SetPropertyUtility.SetStruct(ref _rotateChildren, value)) SetDirty(); }
+            set { if (_rotateChildren == value) return; _rotateChildren = value; SetDirty(); }
         }
 
         protected override void OnEnable()
@@ -161,15 +161,8 @@ namespace _Core.UI.RadialMenu
 
         private void SetDirty()
         {
-            if (!IsActive())
-                return;
-
-            LayoutRebuilder.MarkLayoutForRebuild(rectTransform);
-        }
-
-        private bool IsActive()
-        {
-            return isActiveAndEnabled && rectTransform;
+            if (isActiveAndEnabled && rectTransform)
+                LayoutRebuilder.MarkLayoutForRebuild(rectTransform);
         }
     }
 }
