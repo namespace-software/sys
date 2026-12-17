@@ -25,7 +25,6 @@ namespace _Core.UI.RadialMenu
 
         [Header("Visuals")]
         [SerializeField] private Graphic _selectionBackground;
-        [SerializeField] private Color _normalColor = Color.white;
         [SerializeField] private Color _selectedColor = new Color(0.35f, 0.75f, 1f, 1f);
         [SerializeField] private Color _pressedColor = new Color(0.2f, 0.55f, 0.85f, 1f);
         [SerializeField] private Color _disabledColor = new Color(0.5f, 0.5f, 0.5f, 0.5f);
@@ -149,6 +148,15 @@ namespace _Core.UI.RadialMenu
 
             if (_title)
                 _title.raycastTarget = false;
+        }
+
+        public void SetContentPosition(Vector2 position)
+        {
+            if (_icon)
+                (_icon.transform as RectTransform).anchoredPosition = position + Vector2.up * 24f;
+
+            if (_title)
+                (_title.transform as RectTransform).anchoredPosition = position - Vector2.up * 24f;
         }
 
         public void SetSelected(bool selected)
