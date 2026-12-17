@@ -223,7 +223,7 @@ GameObject:
   - component: {fileID: 2637960856361864783}
   - component: {fileID: 7230233992067209787}
   m_Layer: 5
-  m_Name: RadialMenuItem
+  m_Name: RadialMenuSector
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -260,9 +260,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 5964181597767916830}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ad5f2e1b704c4d3eaf6b9c1d5e8f2034, type: 3}
+  m_Script: {fileID: 11500000, guid: 6c5a1f2e8b7d4a9c91e3f5b2d8a60417, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::_Core.UI.RadialMenu.RadialMenuItemView
+  m_EditorClassIdentifier: Assembly-CSharp::_Core.UI.RadialMenu.RadialMenuSectorView
   _icon: {fileID: 6512832021396349282}
   _title: {fileID: 6555327035631456880}
   _selectionBackground: {fileID: 391092587095467103}
