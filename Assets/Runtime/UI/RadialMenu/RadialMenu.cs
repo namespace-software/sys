@@ -147,13 +147,19 @@ namespace _Core.UI.RadialMenu
                 RadialMenuItemView view = Instantiate(_itemPrefab, _itemsContainer);
                 view.Bind(_items[i], this, i);
 
-                float angle = (_startAngle + sectorAngle * i) * Mathf.Deg2Rad;
-                RectTransform rect = view.transform as RectTransform;
-                if (rect)
-                    rect.anchoredPosition = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * _radius;
+                if (!_itemsContainer.GetComponent<RadialLayoutGroup>())
+                {
+                    float angle = (_startAngle + sectorAngle * i) * Mathf.Deg2Rad;
+                    RectTransform rect = view.transform as RectTransform;
+                    if (rect)
+                        rect.anchoredPosition = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * _radius;
+                }
 
                 _views.Add(view);
             }
+
+            if (_itemsContainer.GetComponent<RadialLayoutGroup>())
+                LayoutRebuilder.ForceRebuildLayoutImmediate(_itemsContainer);
         }
 
         private void SetSelectedIndex(int index)
