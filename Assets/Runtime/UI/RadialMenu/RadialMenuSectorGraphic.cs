@@ -1,25 +1,75 @@
-
 using UnityEngine;
 using UnityEngine.UI;
 
+/// <summary>
+/// Generates a ring-sector mesh and filters raycasts to its visible sector.
+/// Can be configured in the Inspector or controlled at runtime through SetSector.
+/// </summary>
+[AddComponentMenu("UI/Radial Menu/Sector Graphic")]
 [RequireComponent(typeof(RectTransform))]
 public class RadialMenuSectorGraphic : MaskableGraphic, ICanvasRaycastFilter
 {
     [Header("Geometry")]
     [SerializeField, Min(0f)] private float _innerRadius = 100f;
     [SerializeField, Min(0f)] private float _outerRadius = 250f;
-
-    [Header("Angles")]
     [SerializeField] private float _startAngle;
-    [SerializeField] private float _endAngle = 90f;
+    [SerializeField, Range(0f, 360f)] private float _sweepAngle = 90f;
     [SerializeField] private bool _clockwise = true;
 
-    [Header("Appearance")]
+    [Header("Rendering")]
     [SerializeField, Min(0f)] private float _gap = 4f;
     [SerializeField, Min(1)] private int _segmentsPerCircle = 120;
 
+    public float InnerRadius
+    {
+        get => _innerRadius;
+        set { _innerRadius = Mathf.Max(0f, value); _outerRadius = Mathf.Max(_innerRadius, _outerRadius); SetVerticesDirty(); }
+    }
+
+    public float OuterRadius
+    {
+        get => _outerRadius;
+        set { _outerRadius = Mathf.Max(_innerRadius, value); SetVerticesDirty(); }
+    }
+
+    public float StartAngle
+    {
+        get => _startAngle;
+        set { _startAngle = value; SetVerticesDirty(); }
+    }
+
+    public float SweepAngle
+    {
+        get => _sweepAngle;
+        set { _sweepAngle = Mathf.Clamp(value, 0f, 360f); SetVerticesDirty(); }
+    }
+
+    public float EndAngle
+    {
+        get => _startAngle + (_clockwise ? 1f : -1f) * _sweepAngle;
+        set { _sweepAngle = Mathf.Clamp(_clockwise ? value - _startAngle : _startAngle - value, 0f, 360f); SetVerticesDirty(); }
+    }
+
+    public bool Clockwise
+    {
+        get => _clockwise;
+        set { _clockwise = value; SetVerticesDirty(); }
+    }
+
+    public float Gap
+    {
+        get => _gap;
+        set { _gap = Mathf.Max(0f, value); SetVerticesDirty(); }
+    }
+
+    public int SegmentsPerCircle
+    {
+        get => _segmentsPerCircle;
+        set { _segmentsPerCircle = Mathf.Max(1, value); SetVerticesDirty(); }
+    }
+
     /// <summary>
-    /// Configures this graphic to represent one sector in a radial menu.
+    /// Configures this graphic to represent a sector.
     /// Gap is measured in canvas units, not degrees.
     /// </summary>
     public void SetSector(
@@ -31,73 +81,12 @@ public class RadialMenuSectorGraphic : MaskableGraphic, ICanvasRaycastFilter
         float gap)
     {
         _startAngle = startAngle;
-        _endAngle = startAngle + (clockwise ? 1f : -1f) * Mathf.Clamp(sweepAngle, 0f, 360f);
+        _sweepAngle = Mathf.Clamp(sweepAngle, 0f, 360f);
         _clockwise = clockwise;
         _innerRadius = Mathf.Max(0f, innerRadius);
         _outerRadius = Mathf.Max(_innerRadius, outerRadius);
         _gap = Mathf.Max(0f, gap);
-
         SetVerticesDirty();
-    }
-
-    public float InnerRadius
-    {
-        get => _innerRadius;
-        set
-        {
-            _innerRadius = Mathf.Max(0f, value);
-            SetVerticesDirty();
-        }
-    }
-
-    public float OuterRadius
-    {
-        get => _outerRadius;
-        set
-        {
-            _outerRadius = Mathf.Max(0f, value);
-            SetVerticesDirty();
-        }
-    }
-
-    public float StartAngle
-    {
-        get => _startAngle;
-        set
-        {
-            _startAngle = value;
-            SetVerticesDirty();
-        }
-    }
-
-    public float EndAngle
-    {
-        get => _endAngle;
-        set
-        {
-            _endAngle = value;
-            SetVerticesDirty();
-        }
-    }
-
-    public bool Clockwise
-    {
-        get => _clockwise;
-        set
-        {
-            _clockwise = value;
-            SetVerticesDirty();
-        }
-    }
-
-    public float Gap
-    {
-        get => _gap;
-        set
-        {
-            _gap = Mathf.Max(0f, value);
-            SetVerticesDirty();
-        }
     }
 
     protected override void OnPopulateMesh(VertexHelper vh)
@@ -110,25 +99,16 @@ public class RadialMenuSectorGraphic : MaskableGraphic, ICanvasRaycastFilter
         if (outerRadius <= innerRadius)
             return;
 
-        float angleRange = GetAngleRange();
-
         float innerPadding = GetGapAngle(innerRadius);
         float outerPadding = GetGapAngle(outerRadius);
-
-        float sweepAngle = angleRange - innerPadding - outerPadding;
+        float sweepAngle = _sweepAngle - innerPadding - outerPadding;
 
         if (sweepAngle <= 0f)
             return;
 
         float direction = _clockwise ? 1f : -1f;
         float startAngle = _startAngle + direction * innerPadding;
-
-        int segments = Mathf.Max(
-            1,
-            Mathf.CeilToInt(
-                sweepAngle / 360f * _segmentsPerCircle
-            )
-        );
+        int segments = Mathf.Max(1, Mathf.CeilToInt(sweepAngle / 360f * _segmentsPerCircle));
 
         Vector2 center = rectTransform.rect.center;
         Color32 vertexColor = color;
@@ -137,56 +117,35 @@ public class RadialMenuSectorGraphic : MaskableGraphic, ICanvasRaycastFilter
         {
             float t = (float)i / segments;
             float angle = startAngle + direction * sweepAngle * t;
-
             Vector2 directionVector = new Vector2(
                 Mathf.Sin(angle * Mathf.Deg2Rad),
-                Mathf.Cos(angle * Mathf.Deg2Rad)
-            );
+                Mathf.Cos(angle * Mathf.Deg2Rad));
 
-            Vector2 innerPoint = center + directionVector * innerRadius;
-            Vector2 outerPoint = center + directionVector * outerRadius;
-
-            vh.AddVert(innerPoint, vertexColor, Vector2.zero);
-            vh.AddVert(outerPoint, vertexColor, Vector2.zero);
+            vh.AddVert(center + directionVector * innerRadius, vertexColor, Vector2.zero);
+            vh.AddVert(center + directionVector * outerRadius, vertexColor, Vector2.zero);
         }
 
         for (int i = 0; i < segments; i++)
         {
             int index = i * 2;
-
             vh.AddTriangle(index, index + 1, index + 2);
             vh.AddTriangle(index + 1, index + 3, index + 2);
         }
     }
 
-    public bool IsRaycastLocationValid(
-        Vector2 screenPoint,
-        Camera eventCamera)
+    public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
     {
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(
-                rectTransform,
-                screenPoint,
-                eventCamera,
-                out Vector2 localPoint))
-        {
+                rectTransform, screenPoint, eventCamera, out Vector2 localPoint))
             return false;
-        }
 
-        Vector2 center = rectTransform.rect.center;
-        Vector2 direction = localPoint - center;
-
+        Vector2 direction = localPoint - rectTransform.rect.center;
         float distance = direction.magnitude;
 
         if (distance < _innerRadius || distance > _outerRadius)
             return false;
 
-        float angle = Mathf.Repeat(
-            Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg,
-            360f
-        );
-
-        float angleRange = GetAngleRange();
-
+        float angle = Mathf.Repeat(Mathf.Atan2(direction.x, direction.y) * Mathf.Rad2Deg, 360f);
         float delta = _clockwise
             ? Mathf.Repeat(angle - _startAngle, 360f)
             : Mathf.Repeat(_startAngle - angle, 360f);
@@ -194,8 +153,7 @@ public class RadialMenuSectorGraphic : MaskableGraphic, ICanvasRaycastFilter
         float startPadding = GetGapAngle(_innerRadius);
         float endPadding = GetGapAngle(_outerRadius);
 
-        return delta >= startPadding &&
-               delta <= angleRange - endPadding;
+        return delta >= startPadding && delta <= _sweepAngle - endPadding;
     }
 
     private float GetGapAngle(float radius)
@@ -204,20 +162,7 @@ public class RadialMenuSectorGraphic : MaskableGraphic, ICanvasRaycastFilter
             return 0f;
 
         float halfGap = Mathf.Min(_gap * 0.5f, radius);
-
         return Mathf.Asin(halfGap / radius) * Mathf.Rad2Deg;
-    }
-
-    private float GetAngleRange()
-    {
-        float difference = _clockwise
-            ? _endAngle - _startAngle
-            : _startAngle - _endAngle;
-
-        if (Mathf.Abs(difference) >= 359.999f)
-            return 360f;
-
-        return Mathf.Repeat(difference, 360f);
     }
 
     protected override void OnRectTransformDimensionsChange()
@@ -233,9 +178,9 @@ public class RadialMenuSectorGraphic : MaskableGraphic, ICanvasRaycastFilter
 
         _innerRadius = Mathf.Max(0f, _innerRadius);
         _outerRadius = Mathf.Max(_innerRadius, _outerRadius);
+        _sweepAngle = Mathf.Clamp(_sweepAngle, 0f, 360f);
         _gap = Mathf.Max(0f, _gap);
         _segmentsPerCircle = Mathf.Max(1, _segmentsPerCircle);
-
         SetVerticesDirty();
     }
 #endif

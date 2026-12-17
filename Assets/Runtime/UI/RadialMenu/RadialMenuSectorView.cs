@@ -11,7 +11,8 @@ namespace _Core.UI.RadialMenu
     public sealed class RadialMenuSectorDataEvent : UnityEvent<RadialMenuItemData> { }
 
     /// <summary>
-    /// A pre-placed uGUI view representing one radial-menu item.
+    /// Displays and handles interaction for one radial-menu sector.
+    /// Owns its content and visual state, but does not calculate sector geometry.
     /// </summary>
     [AddComponentMenu("UI/Radial Menu/Sector View")]
     [DisallowMultipleComponent]
@@ -23,8 +24,7 @@ namespace _Core.UI.RadialMenu
         [SerializeField] private string _initialTitle = "Sector";
         [SerializeField] private Sprite _initialIcon;
 
-        [Header("Visuals")]
-        [SerializeField] private Graphic _selectionBackground;
+        [Header("Visual States")]
         [SerializeField] private Color _selectedColor = new Color(0.35f, 0.75f, 1f, 1f);
         [SerializeField] private Color _pressedColor = new Color(0.2f, 0.55f, 0.85f, 1f);
         [SerializeField] private Color _disabledColor = new Color(0.5f, 0.5f, 0.5f, 0.5f);
@@ -51,20 +51,14 @@ namespace _Core.UI.RadialMenu
         public RadialMenuSectorDataEvent OnDataBound => _onDataBound;
 
         private RadialMenu _menu;
-        private int _index;
+        private int _index = -1;
         private bool _initialized;
-        private Color _baseGraphicColor = Color.white;
+        private Color _normalColor = Color.white;
 
         protected override void Awake()
         {
-            if (!_selectionBackground)
-                _selectionBackground = targetGraphic;
-
-            if (!targetGraphic && _selectionBackground)
-                targetGraphic = _selectionBackground;
-
-            if (_selectionBackground)
-                _baseGraphicColor = _selectionBackground.color;
+            if (targetGraphic)
+                _normalColor = targetGraphic.color;
 
             base.Awake();
 
@@ -82,12 +76,6 @@ namespace _Core.UI.RadialMenu
         protected override void OnValidate()
         {
             base.OnValidate();
-
-            if (!_selectionBackground && targetGraphic)
-                _selectionBackground = targetGraphic;
-
-            if (!targetGraphic && _selectionBackground)
-                targetGraphic = _selectionBackground;
 
             if (!Application.isPlaying)
                 ApplyContent(_initialTitle, _initialIcon);
@@ -134,29 +122,13 @@ namespace _Core.UI.RadialMenu
             SetSelected(false);
         }
 
-        private void ApplyContent(string title, Sprite icon)
-        {
-            if (_title)
-                _title.text = title ?? string.Empty;
-
-            if (_icon)
-            {
-                _icon.sprite = icon;
-                _icon.enabled = icon != null;
-                _icon.raycastTarget = false;
-            }
-
-            if (_title)
-                _title.raycastTarget = false;
-        }
-
         public void SetContentPosition(Vector2 position)
         {
-            if (_icon)
-                (_icon.transform as RectTransform).anchoredPosition = position + Vector2.up * 24f;
+            if (_icon && _icon.transform is RectTransform iconRect)
+                iconRect.anchoredPosition = position + Vector2.up * 24f;
 
-            if (_title)
-                (_title.transform as RectTransform).anchoredPosition = position - Vector2.up * 24f;
+            if (_title && _title.transform is RectTransform titleRect)
+                titleRect.anchoredPosition = position - Vector2.up * 24f;
         }
 
         public void SetSelected(bool selected)
@@ -221,12 +193,28 @@ namespace _Core.UI.RadialMenu
             }
         }
 
+        private void ApplyContent(string title, Sprite icon)
+        {
+            if (_title)
+            {
+                _title.text = title ?? string.Empty;
+                _title.raycastTarget = false;
+            }
+
+            if (_icon)
+            {
+                _icon.sprite = icon;
+                _icon.enabled = icon != null;
+                _icon.raycastTarget = false;
+            }
+        }
+
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
-            if (!_selectionBackground)
+            if (!targetGraphic)
                 return;
 
-            Color targetColor = _baseGraphicColor;
+            Color targetColor = _normalColor;
 
             if (!IsInteractable())
                 targetColor = _disabledColor;
@@ -236,9 +224,9 @@ namespace _Core.UI.RadialMenu
                 targetColor = _selectedColor;
 
             if (instant || !gameObject.activeInHierarchy)
-                _selectionBackground.color = targetColor;
+                targetGraphic.color = targetColor;
             else
-                _selectionBackground.CrossFadeColor(targetColor, colors.fadeDuration, true, true);
+                targetGraphic.CrossFadeColor(targetColor, colors.fadeDuration, true, true);
         }
     }
 }
