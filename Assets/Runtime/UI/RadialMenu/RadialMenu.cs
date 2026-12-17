@@ -17,7 +17,7 @@ namespace _Core.UI.RadialMenu
         [Header("References")]
         [SerializeField] private RectTransform _menuRect;
         [SerializeField] private RectTransform _itemsContainer;
-        [SerializeField] private RadialMenuItemView _itemPrefab;
+        [SerializeField] private RadialMenuSectorView _sectorPrefab;
 
         [Header("Layout")]
         [SerializeField, Min(0f)] private float _radius = 180f;
@@ -31,7 +31,7 @@ namespace _Core.UI.RadialMenu
         [SerializeField] private RadialMenuItemSelectedEvent _onItemSelected;
 
         private readonly List<RadialMenuItemData> _items = new List<RadialMenuItemData>();
-        private readonly List<RadialMenuItemView> _views = new List<RadialMenuItemView>();
+        private readonly List<RadialMenuSectorView> _views = new List<RadialMenuSectorView>();
         private int _selectedIndex = -1;
 
         public int SelectedIndex => _selectedIndex;
@@ -130,7 +130,7 @@ namespace _Core.UI.RadialMenu
 
         private void Rebuild()
         {
-            if (!_itemsContainer || !_itemPrefab)
+            if (!_itemsContainer || !_sectorPrefab)
                 return;
 
             for (int i = _itemsContainer.childCount - 1; i >= 0; i--)
@@ -144,22 +144,14 @@ namespace _Core.UI.RadialMenu
             float sectorAngle = 360f / _items.Count;
             for (int i = 0; i < _items.Count; i++)
             {
-                RadialMenuItemView view = Instantiate(_itemPrefab, _itemsContainer);
-                view.Bind(_items[i], this, i);
-
-                if (!_itemsContainer.GetComponent<RadialLayoutGroup>())
-                {
-                    float angle = (_startAngle + sectorAngle * i) * Mathf.Deg2Rad;
-                    RectTransform rect = view.transform as RectTransform;
-                    if (rect)
-                        rect.anchoredPosition = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * _radius;
-                }
+                float centerAngle = _startAngle + sectorAngle * (i + 0.5f);
+                RadialMenuSectorView view = Instantiate(_sectorPrefab, _itemsContainer);
+                view.Bind(_items[i], this, i, centerAngle, _radius);
 
                 _views.Add(view);
             }
 
-            if (_itemsContainer.GetComponent<RadialLayoutGroup>())
-                LayoutRebuilder.ForceRebuildLayoutImmediate(_itemsContainer);
+            
         }
 
         private void SetSelectedIndex(int index)
