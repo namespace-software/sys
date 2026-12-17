@@ -159,7 +159,7 @@ namespace _Core.UI.RadialMenu
             return element && element.ignoreLayout;
         }
 
-        private void MarkLayoutDirty()
+        private void SetDirty()
         {
             if (isActiveAndEnabled && rectTransform)
                 LayoutRebuilder.MarkLayoutForRebuild(rectTransform);
