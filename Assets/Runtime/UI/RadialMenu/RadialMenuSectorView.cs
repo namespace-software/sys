@@ -16,7 +16,7 @@ namespace _Core.UI.RadialMenu
     /// </summary>
     [AddComponentMenu("UI/Radial Menu/Sector View")]
     [DisallowMultipleComponent]
-    public sealed class RadialMenuSectorView : Selectable
+    public sealed class RadialMenuSectorView : Selectable, IPointerClickHandler,ISubmitHandler
     {
         [Header("Content")]
         [SerializeField] private Image _icon;
@@ -198,12 +198,16 @@ namespace _Core.UI.RadialMenu
                 SetSelected(false);
         }
 
-        public override void OnPointerClick(PointerEventData eventData)
+        public override void OnPointerUp(PointerEventData eventData)
+        {
+            base.OnPointerUp(eventData);
+        }
+
+        public void OnPointerClick(PointerEventData eventData)
         {
             if (!IsInteractable() || eventData.button != PointerEventData.InputButton.Left)
                 return;
 
-            base.OnPointerClick(eventData);
             _onClick?.Invoke();
 
             if (_menu)
@@ -213,12 +217,11 @@ namespace _Core.UI.RadialMenu
             }
         }
 
-        public override void OnSubmit(BaseEventData eventData)
+        public void OnSubmit(BaseEventData eventData)
         {
             if (!IsInteractable())
                 return;
 
-            base.OnSubmit(eventData);
             _onClick?.Invoke();
 
             if (_menu)
