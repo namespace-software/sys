@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace _Core.UI.RadialMenu
@@ -10,50 +11,75 @@ namespace _Core.UI.RadialMenu
     public sealed class RadialMenuItemSelectedEvent : UnityEvent<RadialMenuItemData> { }
 
     /// <summary>
-    /// Reusable radial menu controlled through Unity UI pointer events.
-    /// Compatible with HVRUIPointer and other EventSystem-based UI pointers.
+    /// Main radial menu UI control. Connects pre-placed sector views with item data.
     /// </summary>
-    public sealed class RadialMenu : MonoBehaviour
+    [AddComponentMenu("UI/Radial Menu/Radial Menu")]
+    [DisallowMultipleComponent]
+    public sealed class RadialMenu : Selectable
     {
         [Header("References")]
         [SerializeField] private RectTransform _menuRect;
-        [SerializeField] private RectTransform _itemsContainer;
-        [SerializeField] private RadialMenuSectorView _sectorPrefab;
+        [SerializeField] private List<RadialMenuSectorView> _sectorViews = new List<RadialMenuSectorView>();
 
-        [Header("Layout")]
-        [SerializeField, Min(0f)] private float _radius = 180f;
-        [SerializeField] private float _startAngle;
+        [Header("Items")]
+        [SerializeField] private List<RadialMenuItemData> _items = new List<RadialMenuItemData>();
 
         [Header("Behaviour")]
         [SerializeField] private bool _closeOnSelection = true;
 
         [Header("Events")]
-        [SerializeField] private UnityEvent<int> _onSelectionChanged;
-        [SerializeField] private RadialMenuItemSelectedEvent _onItemSelected;
+        [SerializeField] private UnityEvent<int> _onSelectionChanged = new UnityEvent<int>();
+        [SerializeField] private RadialMenuItemSelectedEvent _onItemSelected = new RadialMenuItemSelectedEvent();
 
-        private readonly List<RadialMenuItemData> _items = new List<RadialMenuItemData>();
-        private readonly List<RadialMenuSectorView> _views = new List<RadialMenuSectorView>();
         private int _selectedIndex = -1;
 
         public int SelectedIndex => _selectedIndex;
         public bool IsOpen => _menuRect && _menuRect.gameObject.activeSelf;
+        public IReadOnlyList<RadialMenuItemData> Items => _items;
+        public IReadOnlyList<RadialMenuSectorView> SectorViews => _sectorViews;
+        public RadialMenuItemData SelectedItem =>
+            _selectedIndex >= 0 && _selectedIndex < _items.Count ? _items[_selectedIndex] : null;
+
         public bool CloseOnSelection
         {
             get => _closeOnSelection;
             set => _closeOnSelection = value;
         }
-        public RadialMenuItemData SelectedItem =>
-            _selectedIndex >= 0 && _selectedIndex < _items.Count ? _items[_selectedIndex] : null;
+
+        public UnityEvent<int> OnSelectionChanged => _onSelectionChanged;
+        public RadialMenuItemSelectedEvent OnItemSelected => _onItemSelected;
 
         public event Action<int> SelectionChanged;
         public event Action<RadialMenuItemData> ItemSelected;
 
+        protected override void Awake()
+        {
+            base.Awake();
+
+            if (!_menuRect)
+                _menuRect = transform as RectTransform;
+
+            RefreshSectors();
+        }
+
+#if UNITY_EDITOR
+        protected override void OnValidate()
+        {
+            base.OnValidate();
+
+            if (!_menuRect)
+                _menuRect = transform as RectTransform;
+        }
+#endif
+
         /// <summary>
-        /// Replaces the menu entries. Call before Open or while the menu is open.
+        /// Replaces the item list and updates the already assigned sector views.
+        /// Does not instantiate, destroy or reposition UI objects.
         /// </summary>
         public void SetItems(IReadOnlyList<RadialMenuItemData> items)
         {
             _items.Clear();
+
             if (items != null)
             {
                 for (int i = 0; i < items.Count; i++)
@@ -63,21 +89,48 @@ namespace _Core.UI.RadialMenu
                 }
             }
 
-            Rebuild();
+            RefreshSectors();
             ClearSelection();
         }
 
         /// <summary>
-        /// Shows the menu and clears the previous selection.
+        /// Rebinds the serialized item list to the sector views assigned in the Inspector.
         /// </summary>
+        public void RefreshSectors()
+        {
+            int bindCount = Mathf.Min(_items.Count, _sectorViews.Count);
+
+            for (int i = 0; i < _sectorViews.Count; i++)
+            {
+                RadialMenuSectorView sector = _sectorViews[i];
+                if (!sector)
+                    continue;
+
+                if (i < bindCount)
+                    sector.Bind(_items[i], this, i);
+                else
+                    sector.Unbind();
+            }
+
+            if (_items.Count != _sectorViews.Count)
+            {
+                Debug.LogWarning(
+                    $"RadialMenu has {_items.Count} items but {_sectorViews.Count} sector views. " +
+                    "Assign one pre-placed sector view per item in the Inspector.",
+                    this);
+            }
+        }
+
+        public RadialMenuItemData GetItem(int index)
+        {
+            return index >= 0 && index < _items.Count ? _items[index] : null;
+        }
+
         public void Open()
         {
             if (!_menuRect)
-                _menuRect = transform as RectTransform;
-
-            if (!_menuRect)
             {
-                Debug.LogError("RadialMenu requires a RectTransform.", this);
+                Debug.LogError("RadialMenu requires a Menu Rect.", this);
                 return;
             }
 
@@ -85,9 +138,6 @@ namespace _Core.UI.RadialMenu
             ClearSelection();
         }
 
-        /// <summary>
-        /// Hides the menu.
-        /// </summary>
         public void Close()
         {
             if (_menuRect)
@@ -96,26 +146,28 @@ namespace _Core.UI.RadialMenu
 
         public void Toggle()
         {
-            if (_menuRect && _menuRect.gameObject.activeSelf)
+            if (IsOpen)
                 Close();
             else
                 Open();
         }
 
-        /// <summary>
-        /// Selects an entry. Called by RadialMenuItemView when a UI pointer hovers it.
-        /// </summary>
-        internal void SelectItem(int index)
+        public void SelectItem(int index)
         {
-            if (index < 0 || index >= _items.Count)
+            if (index < 0 || index >= _items.Count || index >= _sectorViews.Count)
                 return;
 
             SetSelectedIndex(index);
         }
 
-        /// <summary>
-        /// Confirms the currently highlighted entry.
-        /// </summary>
+        public void SelectItem(RadialMenuItemData item)
+        {
+            if (item == null)
+                return;
+
+            SelectItem(_items.IndexOf(item));
+        }
+
         public void ConfirmSelection()
         {
             RadialMenuItemData item = SelectedItem;
@@ -129,42 +181,17 @@ namespace _Core.UI.RadialMenu
                 Close();
         }
 
-        private void Rebuild()
-        {
-            if (!_itemsContainer || !_sectorPrefab)
-                return;
-
-            for (int i = _itemsContainer.childCount - 1; i >= 0; i--)
-                Destroy(_itemsContainer.GetChild(i).gameObject);
-
-            _views.Clear();
-
-            if (_items.Count == 0)
-                return;
-
-            float sectorAngle = 360f / _items.Count;
-            for (int i = 0; i < _items.Count; i++)
-            {
-                float centerAngle = _startAngle + sectorAngle * (i + 0.5f);
-                RadialMenuSectorView view = Instantiate(_sectorPrefab, _itemsContainer);
-                view.Bind(_items[i], this, i, centerAngle, _radius);
-
-                _views.Add(view);
-            }
-
-            
-        }
-
         private void SetSelectedIndex(int index)
         {
             if (_selectedIndex == index)
                 return;
 
             _selectedIndex = index;
-            for (int i = 0; i < _views.Count; i++)
+
+            for (int i = 0; i < _sectorViews.Count; i++)
             {
-                if (_views[i])
-                    _views[i].SetSelected(i == _selectedIndex);
+                if (_sectorViews[i])
+                    _sectorViews[i].SetSelected(i == _selectedIndex);
             }
 
             SelectionChanged?.Invoke(_selectedIndex);
@@ -177,10 +204,11 @@ namespace _Core.UI.RadialMenu
                 return;
 
             _selectedIndex = -1;
-            for (int i = 0; i < _views.Count; i++)
+
+            for (int i = 0; i < _sectorViews.Count; i++)
             {
-                if (_views[i])
-                    _views[i].SetSelected(false);
+                if (_sectorViews[i])
+                    _sectorViews[i].SetSelected(false);
             }
 
             SelectionChanged?.Invoke(-1);

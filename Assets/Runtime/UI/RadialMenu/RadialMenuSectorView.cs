@@ -11,19 +11,16 @@ namespace _Core.UI.RadialMenu
     public sealed class RadialMenuSectorDataEvent : UnityEvent<RadialMenuItemData> { }
 
     /// <summary>
-    /// A reusable uGUI control representing one radial-menu sector.
-    /// Supports Inspector defaults, standard Selectable interaction and UnityEvents.
+    /// A pre-placed uGUI view representing one radial-menu item.
     /// </summary>
     [AddComponentMenu("UI/Radial Menu/Sector View")]
     [DisallowMultipleComponent]
-    public sealed class RadialMenuSectorView : Selectable, IPointerClickHandler,ISubmitHandler
+    public sealed class RadialMenuSectorView : Selectable, IPointerClickHandler, ISubmitHandler
     {
         [Header("Content")]
         [SerializeField] private Image _icon;
         [SerializeField] private TMP_Text _title;
-        [SerializeField] private TMP_Text _description;
         [SerializeField] private string _initialTitle = "Sector";
-        [SerializeField, TextArea] private string _initialDescription;
         [SerializeField] private Sprite _initialIcon;
 
         [Header("Visuals")]
@@ -44,7 +41,6 @@ namespace _Core.UI.RadialMenu
         [SerializeField] private RadialMenuSectorDataEvent _onDataBound = new RadialMenuSectorDataEvent();
 
         public string Title => _title ? _title.text : _initialTitle;
-        public string Description => _description ? _description.text : _initialDescription;
         public Sprite Icon => _icon ? _icon.sprite : _initialIcon;
         public RadialMenuItemData Data { get; private set; }
         public bool IsSelected { get; private set; }
@@ -71,7 +67,7 @@ namespace _Core.UI.RadialMenu
 
             if (!_initialized)
             {
-                SetContent(_initialTitle, _initialDescription, _initialIcon, false);
+                ApplyContent(_initialTitle, _initialIcon);
                 IsSelected = _initiallySelected;
                 _initialized = true;
             }
@@ -91,41 +87,54 @@ namespace _Core.UI.RadialMenu
                 targetGraphic = _selectionBackground;
 
             if (!Application.isPlaying)
-                ApplyContent(_initialTitle, _initialDescription, _initialIcon);
+                ApplyContent(_initialTitle, _initialIcon);
         }
 #endif
 
-        /// <summary>
-        /// Sets the Inspector-configured content at runtime.
-        /// </summary>
-        public void SetContent(string title, string description = null, Sprite icon = null)
-        {
-            SetContent(title, description, icon, true);
-        }
-
-        private void SetContent(string title, string description, Sprite icon, bool notify)
+        public void SetContent(string title, Sprite icon = null)
         {
             string previousTitle = Title;
             _initialTitle = title ?? string.Empty;
-            _initialDescription = description ?? string.Empty;
             _initialIcon = icon;
+            ApplyContent(_initialTitle, _initialIcon);
 
-            ApplyContent(_initialTitle, _initialDescription, _initialIcon);
-
-            if (notify && previousTitle != _initialTitle)
+            if (previousTitle != _initialTitle)
                 _onTitleChanged?.Invoke(_initialTitle);
         }
 
-        private void ApplyContent(string title, string description, Sprite icon)
+        public void Bind(RadialMenuItemData data, RadialMenu menu, int index)
+        {
+            Data = data;
+            _menu = menu;
+            _index = index;
+
+            if (data != null)
+            {
+                string previousTitle = Title;
+                _initialTitle = data.Title ?? string.Empty;
+                _initialIcon = data.Icon;
+                ApplyContent(_initialTitle, _initialIcon);
+
+                if (previousTitle != _initialTitle)
+                    _onTitleChanged?.Invoke(_initialTitle);
+            }
+
+            _onDataBound?.Invoke(data);
+            SetSelected(false);
+        }
+
+        public void Unbind()
+        {
+            Data = null;
+            _menu = null;
+            _index = -1;
+            SetSelected(false);
+        }
+
+        private void ApplyContent(string title, Sprite icon)
         {
             if (_title)
                 _title.text = title ?? string.Empty;
-
-            if (_description)
-            {
-                _description.text = description ?? string.Empty;
-                _description.gameObject.SetActive(!string.IsNullOrEmpty(description));
-            }
 
             if (_icon)
             {
@@ -136,33 +145,6 @@ namespace _Core.UI.RadialMenu
 
             if (_title)
                 _title.raycastTarget = false;
-
-            if (_description)
-                _description.raycastTarget = false;
-        }
-
-        /// <summary>
-        /// Binds a menu entry and positions this view at the sector bisector.
-        /// </summary>
-        public void Bind(RadialMenuItemData data, RadialMenu menu, int index, float centerAngle, float radius)
-        {
-            Data = data;
-            _menu = menu;
-            _index = index;
-
-            if (data != null)
-                SetContent(data.Title, data.Description, data.Icon, false);
-
-            RectTransform rect = transform as RectTransform;
-            if (rect)
-            {
-                float radians = centerAngle * Mathf.Deg2Rad;
-                rect.anchoredPosition = new Vector2(Mathf.Sin(radians), Mathf.Cos(radians)) * radius;
-                rect.localRotation = Quaternion.identity;
-            }
-
-            _onDataBound?.Invoke(data);
-            SetSelected(false);
         }
 
         public void SetSelected(bool selected)
@@ -179,7 +161,7 @@ namespace _Core.UI.RadialMenu
         {
             base.OnPointerEnter(eventData);
 
-            if (!IsInteractable())
+            if (!IsInteractable() || Data == null)
                 return;
 
             _onPointerEnter?.Invoke();
@@ -198,14 +180,10 @@ namespace _Core.UI.RadialMenu
                 SetSelected(false);
         }
 
-        public override void OnPointerUp(PointerEventData eventData)
-        {
-            base.OnPointerUp(eventData);
-        }
-
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (!IsInteractable() || eventData.button != PointerEventData.InputButton.Left)
+            if (!IsInteractable() || Data == null ||
+                eventData.button != PointerEventData.InputButton.Left)
                 return;
 
             _onClick?.Invoke();
@@ -219,7 +197,7 @@ namespace _Core.UI.RadialMenu
 
         public void OnSubmit(BaseEventData eventData)
         {
-            if (!IsInteractable())
+            if (!IsInteractable() || Data == null)
                 return;
 
             _onClick?.Invoke();
