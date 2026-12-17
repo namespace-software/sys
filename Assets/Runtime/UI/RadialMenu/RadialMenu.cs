@@ -309,7 +309,6 @@ namespace _Core.UI.RadialMenu
 
         private Transform GetOrCreateGeneratedContainer()
         {
-            FindGeneratedContainer();
             if (_generatedContainer)
                 return _generatedContainer;
 
