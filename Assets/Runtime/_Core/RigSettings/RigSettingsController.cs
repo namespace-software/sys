@@ -5,15 +5,15 @@ namespace PromVR.RigSettings
 {
     /// <summary>
     /// Public API and runtime owner of the current rig settings.
-    /// UI and other systems should change settings through this component.
+    /// The assigned RigSettingsAsset provides defaults; runtime changes are not persisted.
     /// </summary>
     [DefaultExecutionOrder(-1000)]
     [DisallowMultipleComponent]
     public sealed class RigSettingsController : MonoBehaviour
     {
+        [SerializeField] private RigSettingsAsset _settingsAsset;
         [SerializeField] private RigSettingsAdapter _adapter;
 
-        private IRigSettingsProvider _provider;
         private RigSettings _settings;
         private bool _isInitialized;
 
@@ -21,7 +21,6 @@ namespace PromVR.RigSettings
         public event Action<bool> ModeSwitchByButtonChanged;
         public event Action<bool> VignetteEnabledChanged;
         public event Action<RigSettings> SettingsChanged;
-        public event Action<string> SaveFailed;
 
         public LocomotionMode ActiveLocomotionMode => Settings.ActiveLocomotionMode;
         public bool AllowLocomotionModeSwitchByButton => Settings.AllowLocomotionModeSwitchByButton;
@@ -36,35 +35,16 @@ namespace PromVR.RigSettings
             if (_adapter == null)
                 _adapter = GetComponent<RigSettingsAdapter>();
 
-            Initialize(new RigSettingsJsonProvider());
+            InitializeFromAsset();
         }
 
         /// <summary>
-        /// Initializes the controller with a settings provider.
-        /// Can also be used to inject a custom provider in tests.
+        /// Restores the runtime state from the assigned settings asset.
+        /// Does not modify the asset.
         /// </summary>
-        public void Initialize(IRigSettingsProvider provider)
+        public void ResetToDefaults()
         {
-            if (provider == null)
-                throw new ArgumentNullException(nameof(provider));
-
-            _provider = provider;
-            _settings = _provider.Load() ?? new RigSettings();
-            _settings.Normalize();
-            _isInitialized = true;
-
-            ApplyToRig();
-        }
-
-        /// <summary>
-        /// Reloads settings from the configured provider and applies them.
-        /// </summary>
-        public void Reload()
-        {
-            EnsureInitialized();
-            _settings = _provider.Load() ?? new RigSettings();
-            _settings.Normalize();
-            ApplyToRig();
+            InitializeFromAsset();
             NotifyAllSettingsChanged();
         }
 
@@ -78,7 +58,7 @@ namespace PromVR.RigSettings
             Settings.ActiveLocomotionMode = mode;
             ApplyToRig();
             LocomotionModeChanged?.Invoke(mode);
-            SaveAndNotify();
+            NotifySettingsChanged();
         }
 
         public void SetModeSwitchByButtonEnabled(bool enabled)
@@ -90,7 +70,7 @@ namespace PromVR.RigSettings
 
             Settings.AllowLocomotionModeSwitchByButton = enabled;
             ModeSwitchByButtonChanged?.Invoke(enabled);
-            SaveAndNotify();
+            NotifySettingsChanged();
         }
 
         public void SetVignetteEnabled(bool enabled)
@@ -102,12 +82,12 @@ namespace PromVR.RigSettings
 
             Settings.VignetteEnabled = enabled;
             VignetteEnabledChanged?.Invoke(enabled);
-            SaveAndNotify();
+            NotifySettingsChanged();
         }
 
         /// <summary>
         /// Toggles between supported locomotion modes when button switching is enabled.
-        /// UI should use SetLocomotionMode directly and is not restricted by this flag.
+        /// UI can set a mode directly regardless of this flag.
         /// </summary>
         public bool TryToggleLocomotionMode()
         {
@@ -124,13 +104,19 @@ namespace PromVR.RigSettings
             return true;
         }
 
-        /// <summary>
-        /// Writes the current settings to the configured provider.
-        /// </summary>
-        public void Save()
+        private void InitializeFromAsset()
         {
-            EnsureInitialized();
-            TrySave();
+            _settings = _settingsAsset != null
+                ? _settingsAsset.CreateDefaultSettings()
+                : new RigSettings();
+
+            _settings.Normalize();
+            _isInitialized = true;
+
+            if (_settingsAsset == null)
+                Debug.LogWarning("RigSettingsAsset is not assigned. Built-in defaults will be used.", this);
+
+            ApplyToRig();
         }
 
         private void ApplyToRig()
@@ -139,9 +125,8 @@ namespace PromVR.RigSettings
                 _adapter.Apply(Settings.Clone());
         }
 
-        private void SaveAndNotify()
+        private void NotifySettingsChanged()
         {
-            TrySave();
             SettingsChanged?.Invoke(Settings.Clone());
         }
 
@@ -150,29 +135,13 @@ namespace PromVR.RigSettings
             LocomotionModeChanged?.Invoke(Settings.ActiveLocomotionMode);
             ModeSwitchByButtonChanged?.Invoke(Settings.AllowLocomotionModeSwitchByButton);
             VignetteEnabledChanged?.Invoke(Settings.VignetteEnabled);
-            SettingsChanged?.Invoke(Settings.Clone());
-        }
-
-        private void TrySave()
-        {
-            try
-            {
-                _provider.Save(Settings);
-            }
-            catch (Exception exception)
-            {
-                var message = $"Could not save rig settings: {exception.Message}";
-                Debug.LogError(message, this);
-                SaveFailed?.Invoke(message);
-            }
+            NotifySettingsChanged();
         }
 
         private void EnsureInitialized()
         {
-            if (_isInitialized)
-                return;
-
-            Initialize(new RigSettingsJsonProvider());
+            if (!_isInitialized)
+                InitializeFromAsset();
         }
     }
 }
