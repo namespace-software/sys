@@ -75,6 +75,9 @@ namespace PromVR.ControllerInput.Adapters
             UpdateButton(isRightHand, ControllerButton.TrackpadRight, controller.TrackPadRight);
             UpdateButton(isRightHand, ControllerButton.TrackpadUp, controller.TrackPadUp);
             UpdateButton(isRightHand, ControllerButton.TrackpadDown, controller.TrackPadDown);
+
+            _controllerInput.UpdateAxis(isRightHand, ControllerAxis.Primary, controller.JoystickAxis);
+            _controllerInput.UpdateAxis(isRightHand, ControllerAxis.Secondary, controller.TrackpadAxis);
         }
 
         private void UpdateButton(bool isRightHand, ControllerButton button, HVRButtonState state)

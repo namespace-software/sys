@@ -25,6 +25,9 @@ namespace PromVR.ControllerInput
         public ControllerButtonInput TrackpadUp { get; } = new ControllerButtonInput();
         public ControllerButtonInput TrackpadDown { get; } = new ControllerButtonInput();
 
+        public ControllerAxisInput PrimaryAxis { get; } = new ControllerAxisInput();
+        public ControllerAxisInput SecondaryAxis { get; } = new ControllerAxisInput();
+
         public ControllerButtonInput GetButton(ControllerButton button)
         {
             switch (button)
@@ -52,6 +55,16 @@ namespace PromVR.ControllerInput
             }
         }
 
+        public ControllerAxisInput GetAxis(ControllerAxis axis)
+        {
+            switch (axis)
+            {
+                case ControllerAxis.Primary: return PrimaryAxis;
+                case ControllerAxis.Secondary: return SecondaryAxis;
+                default: return null;
+            }
+        }
+
         internal void Reset()
         {
             Grip.UpdateState(false, 0f);
@@ -73,6 +86,9 @@ namespace PromVR.ControllerInput
             TrackpadRight.UpdateState(false, 0f);
             TrackpadUp.UpdateState(false, 0f);
             TrackpadDown.UpdateState(false, 0f);
+
+            PrimaryAxis.Reset();
+            SecondaryAxis.Reset();
         }
     }
 }

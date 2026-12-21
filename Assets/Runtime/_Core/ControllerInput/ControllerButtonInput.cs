@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace PromVR.ControllerInput
 {
@@ -9,6 +10,7 @@ namespace PromVR.ControllerInput
     {
         public event Action Pressed;
         public event Action Released;
+        public event Action<float> ValueChanged;
 
         public bool IsPressed { get; private set; }
         public float Value { get; private set; }
@@ -17,9 +19,13 @@ namespace PromVR.ControllerInput
         {
             bool pressedThisFrame = isPressed && !IsPressed;
             bool releasedThisFrame = !isPressed && IsPressed;
+            bool valueChanged = !Mathf.Approximately(Value, value);
 
             IsPressed = isPressed;
             Value = value;
+
+            if (valueChanged)
+                ValueChanged?.Invoke(value);
 
             if (pressedThisFrame)
                 Pressed?.Invoke();
