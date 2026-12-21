@@ -1,16 +1,15 @@
 using PromVR.ControllerInput;
 using UnityEngine;
 
-namespace PromVR.RigSettings
+namespace PromVR.Settings
 {
     /// <summary>
     /// Connects a configurable controller button to the locomotion mode toggle.
-    /// The input layer remains independent from the rig settings implementation.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class RigSettingsInput : MonoBehaviour
+    public sealed class PromVRSettingsInput : MonoBehaviour
     {
-        [SerializeField] private RigSettingsController _settingsController;
+        [SerializeField] private PromVRSettingsController _settingsController;
         [SerializeField] private ControllerInput _controllerInput;
         [SerializeField] private ControllerButtonReference _switchModeButton = new ControllerButtonReference();
 
@@ -19,7 +18,7 @@ namespace PromVR.RigSettings
         private void Awake()
         {
             if (_settingsController == null)
-                _settingsController = GetComponent<RigSettingsController>();
+                _settingsController = GetComponent<PromVRSettingsController>();
 
             if (_controllerInput == null)
                 _controllerInput = GetComponent<ControllerInput>();

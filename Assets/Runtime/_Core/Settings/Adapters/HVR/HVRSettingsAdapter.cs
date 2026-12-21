@@ -1,13 +1,15 @@
 using HurricaneVR.Framework.Core.Player;
+using PromVR.Settings.Locomotion;
 using UnityEngine;
 
-namespace PromVR.RigSettings.Adapters.HVR
+namespace PromVR.Settings.Adapters.HVR
 {
     /// <summary>
-    /// Applies generic rig settings to a Hurricane VR player rig.
+    /// Applies locomotion preferences to a Hurricane VR player rig.
+    /// Other settings groups are intentionally ignored by this adapter.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class HVRRigSettingsAdapter : RigSettingsAdapter
+    public sealed class HVRSettingsAdapter : PromVRSettingsAdapter
     {
         [SerializeField] private HVRPlayerController _playerController;
         [SerializeField] private HVRTeleporter _teleporter;
@@ -17,20 +19,20 @@ namespace PromVR.RigSettings.Adapters.HVR
             ResolveReferences();
         }
 
-        public override void Apply(RigSettings settings)
+        public override void Apply(PromVRSettings settings)
         {
-            if (settings == null)
+            if (settings == null || settings.Locomotion == null)
                 return;
 
             ResolveReferences();
 
             if (_playerController == null)
             {
-                Debug.LogWarning("HVRRigSettingsAdapter requires an HVRPlayerController.", this);
+                Debug.LogWarning("HVRSettingsAdapter requires an HVRPlayerController.", this);
                 return;
             }
 
-            var isTeleportMode = settings.ActiveLocomotionMode == LocomotionMode.Teleport;
+            var isTeleportMode = settings.Locomotion.ActiveMode == LocomotionMode.Teleport;
 
             if (isTeleportMode && _teleporter == null)
             {
