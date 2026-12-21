@@ -1,16 +1,13 @@
 using System;
-using PromVR.Settings.Comfort;
-using PromVR.Settings.Haptics;
-using PromVR.Settings.Locomotion;
-using PromVR.Settings.Tracking;
+using System.Collections.Generic;
+using PromVR.Settings.Features.Comfort;
+using PromVR.Settings.Features.Haptics;
+using PromVR.Settings.Features.Locomotion;
+using PromVR.Settings.Features.Tracking;
 using UnityEngine;
 
 namespace PromVR.Settings
 {
-    /// <summary>
-    /// Public runtime API and owner of the current PromVR settings.
-    /// The assigned asset provides defaults; runtime changes are not persisted.
-    /// </summary>
     [DefaultExecutionOrder(-1000)]
     [DisallowMultipleComponent]
     public sealed class PromVRSettingsController : MonoBehaviour
@@ -33,7 +30,6 @@ namespace PromVR.Settings
         public bool HapticsEnabled => Settings.Haptics.Enabled;
         public float HapticsIntensity => Settings.Haptics.Intensity;
         public TrackingOriginMode TrackingOrigin => Settings.Tracking.Origin;
-
         public PromVRSettings CurrentSettings => Settings.Clone();
 
         private PromVRSettings Settings => _settings ?? (_settings = new PromVRSettings());
@@ -54,76 +50,66 @@ namespace PromVR.Settings
 
         public void SetLocomotionMode(LocomotionMode mode)
         {
-            EnsureInitialized();
-
-            if (!Enum.IsDefined(typeof(LocomotionMode), mode) || Settings.Locomotion.ActiveMode == mode)
+            if (!Enum.IsDefined(typeof(LocomotionMode), mode))
                 return;
 
-            Settings.Locomotion.ActiveMode = mode;
-            ApplyToRig();
-            LocomotionSettingsChanged?.Invoke(Settings.Locomotion.Clone());
-            NotifySettingsChanged();
+            UpdateSetting(
+                () => Settings.Locomotion.ActiveMode,
+                value => Settings.Locomotion.ActiveMode = value,
+                mode,
+                () => LocomotionSettingsChanged?.Invoke(Settings.Locomotion.Clone()),
+                applyToRig: true);
         }
 
         public void SetModeSwitchByButtonEnabled(bool enabled)
         {
-            EnsureInitialized();
-
-            if (Settings.Locomotion.AllowModeSwitchByButton == enabled)
-                return;
-
-            Settings.Locomotion.AllowModeSwitchByButton = enabled;
-            LocomotionSettingsChanged?.Invoke(Settings.Locomotion.Clone());
-            NotifySettingsChanged();
+            UpdateSetting(
+                () => Settings.Locomotion.AllowModeSwitchByButton,
+                value => Settings.Locomotion.AllowModeSwitchByButton = value,
+                enabled,
+                () => LocomotionSettingsChanged?.Invoke(Settings.Locomotion.Clone()));
         }
 
         public void SetVignetteEnabled(bool enabled)
         {
-            EnsureInitialized();
-
-            if (Settings.Comfort.VignetteEnabled == enabled)
-                return;
-
-            Settings.Comfort.VignetteEnabled = enabled;
-            ComfortSettingsChanged?.Invoke(Settings.Comfort.Clone());
-            NotifySettingsChanged();
+            UpdateSetting(
+                () => Settings.Comfort.VignetteEnabled,
+                value => Settings.Comfort.VignetteEnabled = value,
+                enabled,
+                () => ComfortSettingsChanged?.Invoke(Settings.Comfort.Clone()));
         }
 
         public void SetHapticsEnabled(bool enabled)
         {
-            EnsureInitialized();
-
-            if (Settings.Haptics.Enabled == enabled)
-                return;
-
-            Settings.Haptics.Enabled = enabled;
-            HapticsSettingsChanged?.Invoke(Settings.Haptics.Clone());
-            NotifySettingsChanged();
+            UpdateSetting(
+                () => Settings.Haptics.Enabled,
+                value => Settings.Haptics.Enabled = value,
+                enabled,
+                () => HapticsSettingsChanged?.Invoke(Settings.Haptics.Clone()));
         }
 
         public void SetHapticsIntensity(float intensity)
         {
-            EnsureInitialized();
-
             intensity = Mathf.Clamp01(intensity);
-            if (Mathf.Approximately(Settings.Haptics.Intensity, intensity))
-                return;
 
-            Settings.Haptics.Intensity = intensity;
-            HapticsSettingsChanged?.Invoke(Settings.Haptics.Clone());
-            NotifySettingsChanged();
+            UpdateSetting(
+                () => Settings.Haptics.Intensity,
+                value => Settings.Haptics.Intensity = value,
+                intensity,
+                () => HapticsSettingsChanged?.Invoke(Settings.Haptics.Clone()),
+                (current, next) => Mathf.Approximately(current, next));
         }
 
         public void SetTrackingOrigin(TrackingOriginMode origin)
         {
-            EnsureInitialized();
-
-            if (!Enum.IsDefined(typeof(TrackingOriginMode), origin) || Settings.Tracking.Origin == origin)
+            if (!Enum.IsDefined(typeof(TrackingOriginMode), origin))
                 return;
 
-            Settings.Tracking.Origin = origin;
-            TrackingSettingsChanged?.Invoke(Settings.Tracking.Clone());
-            NotifySettingsChanged();
+            UpdateSetting(
+                () => Settings.Tracking.Origin,
+                value => Settings.Tracking.Origin = value,
+                origin,
+                () => TrackingSettingsChanged?.Invoke(Settings.Tracking.Clone()));
         }
 
         public bool TryToggleLocomotionMode()
@@ -138,6 +124,34 @@ namespace PromVR.Settings
                 : LocomotionMode.Teleport;
 
             SetLocomotionMode(nextMode);
+            return true;
+        }
+
+        private bool UpdateSetting<T>(
+            Func<T> getter,
+            Action<T> setter,
+            T value,
+            Action notifyFeature,
+            Func<T, T, bool> areEqual = null,
+            bool applyToRig = false)
+        {
+            EnsureInitialized();
+
+            var current = getter();
+            var isEqual = areEqual != null
+                ? areEqual(current, value)
+                : EqualityComparer<T>.Default.Equals(current, value);
+
+            if (isEqual)
+                return false;
+
+            setter(value);
+            notifyFeature?.Invoke();
+
+            if (applyToRig)
+                ApplyToRig();
+
+            NotifySettingsChanged();
             return true;
         }
 
