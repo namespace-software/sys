@@ -1,14 +1,13 @@
 using System;
-using PromVR.Settings.Comfort;
-using PromVR.Settings.Haptics;
-using PromVR.Settings.Locomotion;
-using PromVR.Settings.Tracking;
+using PromVR.Settings.Features.Comfort;
+using PromVR.Settings.Features.Haptics;
+using PromVR.Settings.Features.Locomotion;
+using PromVR.Settings.Features.Tracking;
 
 namespace PromVR.Settings
 {
     /// <summary>
-    /// Root data model containing the settings groups supported by PromVR.
-    /// Settings remain available even when a project has no component that applies a group.
+    /// Root data model containing all settings feature groups.
     /// </summary>
     [Serializable]
     public sealed class PromVRSettings
@@ -31,17 +30,12 @@ namespace PromVR.Settings
 
         public void Normalize()
         {
-            if (Locomotion == null)
-                Locomotion = new LocomotionSettings();
-            if (Comfort == null)
-                Comfort = new ComfortSettings();
-            if (Haptics == null)
-                Haptics = new HapticsSettings();
-            if (Tracking == null)
-                Tracking = new TrackingSettings();
+            if (Locomotion == null) Locomotion = new LocomotionSettings();
+            if (Comfort == null) Comfort = new ComfortSettings();
+            if (Haptics == null) Haptics = new HapticsSettings();
+            if (Tracking == null) Tracking = new TrackingSettings();
 
             Locomotion.Normalize();
-            Comfort.Normalize();
             Haptics.Normalize();
             Tracking.Normalize();
         }
