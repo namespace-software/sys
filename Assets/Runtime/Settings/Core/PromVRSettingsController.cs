@@ -146,11 +146,11 @@ namespace PromVR.Settings
                 return false;
 
             setter(value);
-            notifyFeature?.Invoke();
 
             if (applyToRig)
                 ApplyToRig();
 
+            notifyFeature?.Invoke();
             NotifySettingsChanged();
             return true;
         }
