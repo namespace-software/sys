@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2b7e0f4a8d14f4f9d5a1c7e3b6f2081, type: 3}
+  m_Name: PromVRSettings
+  m_EditorClassIdentifier: Assembly-CSharp::PromVR.Settings.PromVRSettingsAsset
+  _defaultSettings:
+    Locomotion:
+      ActiveMode: 1
+      AllowModeSwitchByButton: 1
+    Comfort:
+      VignetteEnabled: 1
+    Haptics:
+      Enabled: 1
+      Intensity: 1
+    Tracking:
+      Origin: 1

@@ -10,7 +10,7 @@ namespace PromVR.Settings
     public sealed class PromVRSettingsInput : MonoBehaviour
     {
         [SerializeField] private PromVRSettingsController _settingsController;
-        [SerializeField] private ControllerInput _controllerInput;
+        //[SerializeField] private ControllerInput _controllerInput;
         [SerializeField] private ControllerButtonReference _switchModeButton = new ControllerButtonReference();
 
         private ControllerButtonInput _buttonInput;
@@ -20,8 +20,8 @@ namespace PromVR.Settings
             if (_settingsController == null)
                 _settingsController = GetComponent<PromVRSettingsController>();
 
-            if (_controllerInput == null)
-                _controllerInput = GetComponent<ControllerInput>();
+            //if (_controllerInput == null)
+            //   // _controllerInput = GetComponent<ControllerInput>();
         }
 
         private void OnEnable()
@@ -36,10 +36,10 @@ namespace PromVR.Settings
 
         private void Subscribe()
         {
-            if (_settingsController == null || _controllerInput == null || _switchModeButton == null)
-                return;
+            //if (_settingsController == null || _controllerInput == null || _switchModeButton == null)
+            //    return;
 
-            _buttonInput = _switchModeButton.GetInput(_controllerInput);
+            //_buttonInput = _switchModeButton.GetInput(_controllerInput);
             if (_buttonInput != null)
                 _buttonInput.Pressed += OnSwitchModePressed;
         }
