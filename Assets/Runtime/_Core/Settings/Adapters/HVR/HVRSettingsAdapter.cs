@@ -1,5 +1,5 @@
 using HurricaneVR.Framework.Core.Player;
-using PromVR.Settings.Locomotion;
+using PromVR.Settings.Features.Locomotion;
 using UnityEngine;
 
 namespace PromVR.Settings.Adapters.HVR
