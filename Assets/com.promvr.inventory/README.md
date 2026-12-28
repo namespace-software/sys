@@ -75,10 +75,20 @@ https://github.com/namespace-software/sys.git?path=/Assets/com.promvr.inventory#
 
 Исходники находятся в `Runtime/Integrations~`. Unity игнорирует папки с суффиксом `~`, поэтому эти скрипты не компилируются автоматически и не ломают базовый пакет при отсутствии сторонних зависимостей.
 
-- `HurricaneVR/HVRInventoryRigAdapter.cs` — адаптер для HVRHandGrabber.
-- `ScenarioSystem/InventoryCondition.cs` — условие сценария, ожидающее предмет с заданным ID.
+- **HurricaneVR/HVRInventoryRigAdapter.cs** — адаптер для HVRHandGrabber.
+- **ScenarioSystem/InventoryCondition.cs** — условие сценария, ожидающее предмет с заданным ID.
+- **RadialMenu/InventoryRadialMenuPresenter.cs** — связывает инвентарь с PromVR Radial Menu: отображает стеки с иконками и количеством, извлекает один предмет при выборе пункта.
 
-Для использования скопируйте нужный исходник в Runtime-папку проекта после установки соответствующих зависимостей. Для HVR нужен namespace HurricaneVR; для Scenario System — Odin Inspector и исходники Scenario System.
+Для использования интеграции скопируйте нужный исходник из `Runtime/Integrations~` в обычную Runtime-папку проекта после установки соответствующих зависимостей. Для HVR нужен namespace HurricaneVR; для Scenario System — Odin Inspector и исходники Scenario System. Для Radial Menu установите пакет PromVR Radial Menu и убедитесь, что его namespace — `_Core.UI.RadialMenu`.
+
+#### Подключение Radial Menu
+
+1. Установите и настройте PromVR Radial Menu.
+2. Добавьте `InventoryRadialMenuPresenter` на объект сцены.
+3. Назначьте ссылки на `InventoryService` и `RadialMenu`.
+4. Вызывайте `Open()` или `Toggle()` у presenter из вашего input-контроллера.
+
+Presenter автоматически подписывается на `InventoryService.OnChanged` и обновляет пункты меню. Название пункта содержит количество, если максимальный размер стека больше одного. При выборе пункта извлекается одна единица из соответствующего стека. Меню закрывается только после успешного извлечения, если включён параметр **Close After Successful Retrieval**.
 
 ## Работа с предметами
 
@@ -120,6 +130,9 @@ com.promvr.inventory/
 │   ├── UI/
 │   ├── InventoryTrigger.cs
 │   └── Integrations~/
+│       ├── HurricaneVR/
+│       ├── RadialMenu/
+│       └── ScenarioSystem/
 ├── Samples~/
 │   └── Basic Inventory/
 ├── package.json
