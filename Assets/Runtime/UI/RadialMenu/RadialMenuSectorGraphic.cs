@@ -101,14 +101,17 @@ public class RadialMenuSectorGraphic : MaskableGraphic, ICanvasRaycastFilter
 
         float innerPadding = GetGapAngle(innerRadius);
         float outerPadding = GetGapAngle(outerRadius);
-        float sweepAngle = _sweepAngle - innerPadding - outerPadding;
+        float innerSweep = _sweepAngle - innerPadding * 2f;
+        float outerSweep = _sweepAngle - outerPadding * 2f;
 
-        if (sweepAngle <= 0f)
+        if (innerSweep <= 0f || outerSweep <= 0f)
             return;
 
         float direction = _clockwise ? 1f : -1f;
-        float startAngle = _startAngle + direction * innerPadding;
-        int segments = Mathf.Max(1, Mathf.CeilToInt(sweepAngle / 360f * _segmentsPerCircle));
+        float innerStartAngle = _startAngle + direction * innerPadding;
+        float outerStartAngle = _startAngle + direction * outerPadding;
+        int segments = Mathf.Max(1, Mathf.CeilToInt(
+            Mathf.Max(innerSweep, outerSweep) / 360f * _segmentsPerCircle));
 
         Vector2 center = rectTransform.rect.center;
         Color32 vertexColor = color;
@@ -116,13 +119,18 @@ public class RadialMenuSectorGraphic : MaskableGraphic, ICanvasRaycastFilter
         for (int i = 0; i <= segments; i++)
         {
             float t = (float)i / segments;
-            float angle = startAngle + direction * sweepAngle * t;
-            Vector2 directionVector = new Vector2(
-                Mathf.Sin(angle * Mathf.Deg2Rad),
-                Mathf.Cos(angle * Mathf.Deg2Rad));
+            float innerAngle = innerStartAngle + direction * innerSweep * t;
+            float outerAngle = outerStartAngle + direction * outerSweep * t;
 
-            vh.AddVert(center + directionVector * innerRadius, vertexColor, Vector2.zero);
-            vh.AddVert(center + directionVector * outerRadius, vertexColor, Vector2.zero);
+            Vector2 innerDirection = new Vector2(
+                Mathf.Sin(innerAngle * Mathf.Deg2Rad),
+                Mathf.Cos(innerAngle * Mathf.Deg2Rad));
+            Vector2 outerDirection = new Vector2(
+                Mathf.Sin(outerAngle * Mathf.Deg2Rad),
+                Mathf.Cos(outerAngle * Mathf.Deg2Rad));
+
+            vh.AddVert(center + innerDirection * innerRadius, vertexColor, Vector2.zero);
+            vh.AddVert(center + outerDirection * outerRadius, vertexColor, Vector2.zero);
         }
 
         for (int i = 0; i < segments; i++)
@@ -150,10 +158,9 @@ public class RadialMenuSectorGraphic : MaskableGraphic, ICanvasRaycastFilter
             ? Mathf.Repeat(angle - _startAngle, 360f)
             : Mathf.Repeat(_startAngle - angle, 360f);
 
-        float startPadding = GetGapAngle(_innerRadius);
-        float endPadding = GetGapAngle(_outerRadius);
+        float padding = GetGapAngle(distance);
 
-        return delta >= startPadding && delta <= _sweepAngle - endPadding;
+        return delta >= padding && delta <= _sweepAngle - padding;
     }
 
     private float GetGapAngle(float radius)
