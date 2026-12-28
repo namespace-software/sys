@@ -24,11 +24,6 @@ namespace _Core.UI.RadialMenu
         [SerializeField] private string _initialTitle = "Sector";
         [SerializeField] private Sprite _initialIcon;
 
-        [Header("Visual States")]
-        [SerializeField] private Color _selectedColor = new Color(0.35f, 0.75f, 1f, 1f);
-        [SerializeField] private Color _pressedColor = new Color(0.2f, 0.55f, 0.85f, 1f);
-        [SerializeField] private Color _disabledColor = new Color(0.5f, 0.5f, 0.5f, 0.5f);
-
         [Header("Initial State")]
         [SerializeField] private bool _initiallySelected;
 
@@ -53,13 +48,9 @@ namespace _Core.UI.RadialMenu
         private RadialMenu _menu;
         private int _index = -1;
         private bool _initialized;
-        private Color _normalColor = Color.white;
 
         protected override void Awake()
         {
-            if (targetGraphic)
-                _normalColor = targetGraphic.color;
-
             base.Awake();
 
             if (!_initialized)
@@ -69,6 +60,7 @@ namespace _Core.UI.RadialMenu
                 _initialized = true;
             }
 
+            // Apply the initial logical selection through Selectable's built-in transition.
             DoStateTransition(currentSelectionState, true);
         }
 
@@ -128,7 +120,10 @@ namespace _Core.UI.RadialMenu
                 return;
 
             IsSelected = selected;
+
+            // Keep Unity's current pointer/submit state; the override maps Normal to Selected.
             DoStateTransition(currentSelectionState, false);
+
             _onSelectionChanged?.Invoke(selected);
         }
 
@@ -202,22 +197,13 @@ namespace _Core.UI.RadialMenu
 
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
-            if (!targetGraphic)
-                return;
+            // Preserve Unity's Disabled, Pressed and Highlighted states.
+            // A logically selected sector uses the built-in Selected ColorBlock state
+            // whenever Selectable would otherwise display its Normal state.
+            if (IsSelected && state == SelectionState.Normal && IsInteractable())
+                state = SelectionState.Selected;
 
-            Color targetColor = _normalColor;
-
-            if (!IsInteractable())
-                targetColor = _disabledColor;
-            else if (state == SelectionState.Pressed)
-                targetColor = _pressedColor;
-            else if (IsSelected || state == SelectionState.Highlighted || state == SelectionState.Selected)
-                targetColor = _selectedColor;
-
-            if (instant || !gameObject.activeInHierarchy)
-                targetGraphic.color = targetColor;
-            else
-                targetGraphic.CrossFadeColor(targetColor, colors.fadeDuration, true, true);
+            base.DoStateTransition(state, instant);
         }
     }
 }
