@@ -68,10 +68,12 @@ namespace _Core.Inventory.UI
                     slot.BindEmpty();
             }
 
+            // Store buttons remain available at all times.
+            // InventoryService validates the hand state and available capacity when clicked.
             if (_storeLeftButton)
-                _storeLeftButton.interactable = CanStoreFromHand(InventoryHand.Left);
+                _storeLeftButton.interactable = true;
             if (_storeRightButton)
-                _storeRightButton.interactable = CanStoreFromHand(InventoryHand.Right);
+                _storeRightButton.interactable = true;
         }
 
         private void PrepareSlots()
@@ -97,12 +99,6 @@ namespace _Core.Inventory.UI
 
                 _generatedSlotCapacity = _inventory.Capacity;
             }
-        }
-
-        private bool CanStoreFromHand(InventoryHand hand)
-        {
-            return _inventory.TryGetHeldItem(hand, out InventoryItem item) &&
-                   item && _inventory.CanStoreItem(item);
         }
 
         private void HandleInventoryChanged()
