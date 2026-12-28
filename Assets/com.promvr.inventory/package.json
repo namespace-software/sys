@@ -1,0 +1,21 @@
+{
+  "name": "com.promvr.inventory",
+  "version": "1.0.0",
+  "displayName": "PromVR Inventory",
+  "description": "Modular inventory system for Unity with stackable items, UI views, and pluggable rig adapters.",
+  "unity": "6000.0",
+  "author": {
+    "name": "PromVR"
+  },
+  "dependencies": {
+    "com.unity.ugui": "2.0.0",
+    "com.unity.textmeshpro": "3.0.9"
+  },
+  "samples": [
+    {
+      "displayName": "Basic Inventory",
+      "description": "Sample inventory slot prefab and item definition asset.",
+      "path": "Samples~/Basic Inventory"
+    }
+  ]
+}
