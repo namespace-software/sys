@@ -4,9 +4,9 @@ using UnityEngine.UI;
 
 namespace _Core.Inventory.UI
 {
-    /// <summary>
-    /// Displays inventory stacks using preconfigured slots or generated slot prefabs.
-    /// </summary>
+    
+    
+    
     public sealed class InventoryView : MonoBehaviour
     {
         public enum SlotCreationMode { Preconfigured, GenerateFromPrefab }
@@ -68,8 +68,8 @@ namespace _Core.Inventory.UI
                     slot.BindEmpty();
             }
 
-            // Store buttons remain available at all times.
-            // InventoryService validates the hand state and available capacity when clicked.
+            
+            
             if (_storeLeftButton)
                 _storeLeftButton.interactable = true;
             if (_storeRightButton)
