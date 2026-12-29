@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace _Core.Inventory
 {
-    /// <summary>
-    /// Reusable item data shared by multiple item prefabs.
-    /// </summary>
+    
+    
+    
     [CreateAssetMenu(menuName = "Inventory/Item Definition", fileName = "InventoryItemDefinition")]
     public sealed class InventoryItemDefinition : ScriptableObject
     {
