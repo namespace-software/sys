@@ -11,9 +11,9 @@ namespace _Core.UI.RadialMenu
     [Serializable]
     public sealed class RadialMenuItemSelectedEvent : UnityEvent<RadialMenuItemData> { }
 
-    /// <summary>
-    /// Main radial menu control. Owns item data, generated sector instances and sector layout.
-    /// </summary>
+    
+    
+    
     [AddComponentMenu("UI/Radial Menu/Radial Menu")]
     [DisallowMultipleComponent]
     public sealed class RadialMenu : MonoBehaviour
@@ -128,7 +128,7 @@ namespace _Core.UI.RadialMenu
         }
 #endif
 
-        /// <summary>Replaces the item list and updates the sector views.</summary>
+        
         public void SetItems(IReadOnlyList<RadialMenuItemData> items)
         {
             _items.Clear();
@@ -146,23 +146,23 @@ namespace _Core.UI.RadialMenu
             RefreshSectors();
         }
 
-        /// <summary>
-        /// Synchronizes generated sector instances with the item count.
-        /// Existing instances are preserved so their Inspector-authored content layout is not lost.
-        /// </summary>
+        
+        
+        
+        
         public void GenerateSectors()
         {
             EnsureMenuRect();
 
             if (!_menuRect)
             {
-                Debug.LogError("RadialMenu requires a Menu Rect.", this);
+                
                 return;
             }
 
             if (!_sectorPrefab)
             {
-                Debug.LogError("RadialMenu requires a Sector Prefab to generate sectors.", this);
+                
                 return;
             }
 
@@ -193,7 +193,7 @@ namespace _Core.UI.RadialMenu
             MarkGeneratedObjectsDirty();
         }
 
-        /// <summary>Removes only sectors owned by this menu's generated container.</summary>
+        
         public void ClearGeneratedSectors()
         {
             FindGeneratedContainer();
@@ -221,7 +221,7 @@ namespace _Core.UI.RadialMenu
                 Destroy(containerObject);
         }
 
-        /// <summary>Rebinds item data and reapplies geometry without changing content RectTransforms.</summary>
+        
         public void RefreshSectors()
         {
             if (_autoGenerateSectors && _sectorPrefab)
@@ -250,7 +250,7 @@ namespace _Core.UI.RadialMenu
 
             if (!_menuRect)
             {
-                Debug.LogError("RadialMenu requires a Menu Rect.", this);
+                
                 return;
             }
 
@@ -417,10 +417,7 @@ namespace _Core.UI.RadialMenu
 
             if (_items.Count != _sectorViews.Count)
             {
-                Debug.LogWarning(
-                    $"RadialMenu has {_items.Count} items but {_sectorViews.Count} sector views. " +
-                    "Assign one view per item or enable auto-generation and assign a Sector Prefab.",
-                    this);
+                
             }
         }
 
@@ -429,7 +426,7 @@ namespace _Core.UI.RadialMenu
             RadialMenuSectorGraphic graphic = sector.GetComponent<RadialMenuSectorGraphic>();
             if (!graphic)
             {
-                Debug.LogWarning($"Sector view '{sector.name}' has no RadialMenuSectorGraphic component.", sector);
+                
                 return;
             }
 
