@@ -86,35 +86,22 @@ namespace _Core.Inventory.Integrations
             _stacksByMenuItem.Clear();
 
             IReadOnlyList<InventoryStack> stacks = _inventory.Items;
-            int slotCount = _radialMenu.SectorViews.Count;
-            int stackIndex = 0;
-
-            for (int slotIndex = 0; slotIndex < slotCount; slotIndex++)
+            for (int i = 0; i < stacks.Count; i++)
             {
-                RadialMenuItemData menuItem = null;
+                InventoryStack stack = stacks[i];
+                if (stack == null || !stack.Item || stack.Count <= 0)
+                    continue;
 
-                while (stackIndex < stacks.Count)
-                {
-                    InventoryStack stack = stacks[stackIndex++];
-                    if (stack == null || !stack.Item || stack.Count <= 0)
-                        continue;
+                string title = stack.MaxStackSize > 1
+                    ? $"{stack.DisplayName} ({stack.Count})"
+                    : stack.DisplayName;
 
-                    string title = stack.MaxStackSize > 1
-                        ? $"{stack.DisplayName} ({stack.Count})"
-                        : stack.DisplayName;
-
-                    menuItem = new RadialMenuItemData(title, stack.Icon);
-                    _stacksByMenuItem.Add(menuItem, stack);
-                    break;
-                }
-
+                RadialMenuItemData menuItem = new RadialMenuItemData(title, stack.Icon);
                 _menuItems.Add(menuItem);
+                _stacksByMenuItem.Add(menuItem, stack);
             }
 
-            if (stackIndex < stacks.Count)
-                Debug.LogWarning("Inventory has more stacks than the radial menu has predefined sectors.", this);
-
-            _radialMenu.SetSlotItems(_menuItems);
+            _radialMenu.SetItems(_menuItems);
         }
 
         private void HandleInventoryChanged()
