@@ -5,8 +5,10 @@ using UnityEngine;
 namespace _Core.Inventory.Editor
 {
     [CustomEditor(typeof(RadialMenuIconPosition))]
+    /// <summary>Draws the Radial Menu Icon Position inspector and its position calculation command.</summary>
     public sealed class RadialMenuIconPositionEditor : UnityEditor.Editor
     {
+        /// <summary>Draws the default inspector and the command that applies the calculated icon position.</summary>
         public override void OnInspectorGUI()
         {
             DrawDefaultInspector();
