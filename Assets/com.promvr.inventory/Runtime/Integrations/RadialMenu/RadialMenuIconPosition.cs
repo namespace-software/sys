@@ -3,9 +3,9 @@ using _Core.UI.RadialMenu;
 
 namespace _Core.Inventory.Integrations
 {
-    /// <summary>
-    /// Positions an icon RectTransform at a radial offset inside a pre-created Radial Menu sector.
-    /// </summary>
+    
+    
+    
     [AddComponentMenu("PromVR/Inventory/Radial Menu Icon Position")]
     [DisallowMultipleComponent]
     public sealed class RadialMenuIconPosition : MonoBehaviour
@@ -55,25 +55,25 @@ namespace _Core.Inventory.Integrations
             set => _angleOffset = value;
         }
 
-        /// <summary>Calculates and applies the icon position using the current Radial Menu settings.</summary>
+        
         public bool ApplyPosition()
         {
             if (!_radialMenu)
             {
-                Debug.LogWarning("Radial Menu reference is not assigned.", this);
+                
                 return false;
             }
 
             if (!_iconRect)
             {
-                Debug.LogWarning("Icon Rect reference is not assigned.", this);
+                
                 return false;
             }
 
             int count = _sectorCount > 0 ? _sectorCount : _radialMenu.SectorViews.Count;
             if (count <= 0 || _sectorIndex >= count)
             {
-                Debug.LogWarning("Sector Count must be greater than zero and Sector Index must be within its range.", this);
+                
                 return false;
             }
 
@@ -81,7 +81,7 @@ namespace _Core.Inventory.Integrations
             Transform iconParent = _iconRect.parent;
             if (!menuRect || !iconParent)
             {
-                Debug.LogWarning("The Radial Menu and icon must have RectTransform parents.", this);
+                
                 return false;
             }
 
@@ -96,8 +96,8 @@ namespace _Core.Inventory.Integrations
                 _radialMenu.OuterRadius,
                 _radialPosition);
 
-            // RadialMenuSectorGraphic uses 0 degrees at the top and rotates clockwise
-            // when Clockwise is enabled.
+            
+            
             float radians = angle * Mathf.Deg2Rad;
             Vector2 directionVector = new Vector2(Mathf.Sin(radians), Mathf.Cos(radians));
             Vector3 menuLocalPosition = menuRect.rect.center + directionVector * radius;
