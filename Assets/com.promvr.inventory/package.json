@@ -2,7 +2,7 @@
   "name": "com.promvr.inventory",
   "version": "1.0.0",
   "displayName": "PromVR Inventory",
-  "description": "Modular Unity inventory system with stackable items, UI views, and integrations for Hurricane VR and PromVR Radial Menu.",
+  "description": "Modular Unity inventory system with stackable items and integrations for Hurricane VR and PromVR Radial Menu.",
   "unity": "6000.0",
   "author": {
     "name": "PromVR"
@@ -10,7 +10,6 @@
   "keywords": [
     "inventory",
     "vr",
-    "ui",
     "promvr"
   ],
   "dependencies": {
