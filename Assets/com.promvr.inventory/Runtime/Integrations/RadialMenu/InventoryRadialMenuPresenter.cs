@@ -6,10 +6,8 @@ using UnityEngine;
 
 namespace _Core.Inventory.Integrations
 {
-    
-    
-    
-    
+
+    /// <summary>Synchronizes inventory stacks with preconfigured sectors in a Radial Menu.</summary>
     public sealed class InventoryRadialMenuPresenter : MonoBehaviour
     {
         [Header("References")]
@@ -26,10 +24,10 @@ namespace _Core.Inventory.Integrations
 
         private bool _previousCloseOnSelection;
 
-        
+        /// <summary>Gets the item currently highlighted by the radial menu, or <see langword="null"/> for an empty sector.</summary>
         public RadialMenuItemData HoveredItem { get; private set; }
 
-        
+        /// <summary>Raised whenever the highlighted radial menu item changes.</summary>
         public event Action<RadialMenuItemData> ItemHovered;
 
         private void OnEnable()
@@ -65,7 +63,7 @@ namespace _Core.Inventory.Integrations
             }
         }
 
-        
+        /// <summary>Refreshes the menu contents and opens the radial menu.</summary>
         public void Open()
         {
             Refresh();
@@ -74,12 +72,14 @@ namespace _Core.Inventory.Integrations
                 _radialMenu.Open();
         }
 
+        /// <summary>Closes the radial menu.</summary>
         public void Close()
         {
             if (_radialMenu)
                 _radialMenu.Close();
         }
 
+        /// <summary>Toggles the radial menu's open state.</summary>
         public void Toggle()
         {
             if (!_radialMenu)
@@ -91,10 +91,7 @@ namespace _Core.Inventory.Integrations
                 Open();
         }
 
-        
-        
-        
-        
+        /// <summary>Updates the preconfigured radial menu sectors from the current inventory stacks.</summary>
         public void Refresh()
         {
             if (!_inventory || !_radialMenu)
@@ -109,8 +106,6 @@ namespace _Core.Inventory.Integrations
 
             int sectorCount = sectors.Count;
             int stackIndex = 0;
-
-            
 
             while (stackIndex < stacks.Count && _menuItems.Count < sectorCount)
             {
@@ -127,15 +122,8 @@ namespace _Core.Inventory.Integrations
                 _stacksByMenuItem.Add(menuItem, stack);
             }
 
-            if (stackIndex < stacks.Count)
-                
-
-            
-            
             while (_menuItems.Count < sectorCount)
                 _menuItems.Add(new RadialMenuItemData(string.Empty));
-
-            
 
             _radialMenu.SetItems(_menuItems);
         }
@@ -150,8 +138,6 @@ namespace _Core.Inventory.Integrations
             bool isMapped = selectedItem != null && _stacksByMenuItem.ContainsKey(selectedItem);
             RadialMenuItemData validItem = isMapped ? selectedItem : null;
 
-            
-
             SetHoveredItem(validItem);
         }
 
@@ -163,19 +149,10 @@ namespace _Core.Inventory.Integrations
             {
                 _itemTitle.text = item != null ? item.Title : string.Empty;
                 _itemTitle.enabled = item != null;
-                
-            }
-            else
-            {
-                
+
             }
 
             ItemHovered?.Invoke(HoveredItem);
-        }
-
-        private string GetTitleReference()
-        {
-            return _itemTitle ? $"{_itemTitle.name} (InstanceID={_itemTitle.GetInstanceID()})" : "<missing>";
         }
 
         private void HandleItemSelected(RadialMenuItemData menuItem)
