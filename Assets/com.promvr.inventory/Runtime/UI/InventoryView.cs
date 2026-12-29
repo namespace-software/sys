@@ -4,11 +4,11 @@ using UnityEngine.UI;
 
 namespace _Core.Inventory.UI
 {
-    
-    
-    
+
+    /// <summary>Synchronizes inventory stacks with a collection of UI slot views.</summary>
     public sealed class InventoryView : MonoBehaviour
     {
+        /// <summary>Defines how the view obtains its slot objects.</summary>
         public enum SlotCreationMode { Preconfigured, GenerateFromPrefab }
 
         [SerializeField] private InventoryService _inventory;
@@ -42,6 +42,7 @@ namespace _Core.Inventory.UI
                 _storeRightButton.onClick.RemoveListener(StoreRight);
         }
 
+        /// <summary>Refreshes visible slots and storage buttons from the current inventory state.</summary>
         public void Refresh()
         {
             if (!_inventory || !_slotsContainer)
@@ -68,8 +69,6 @@ namespace _Core.Inventory.UI
                     slot.BindEmpty();
             }
 
-            
-            
             if (_storeLeftButton)
                 _storeLeftButton.interactable = true;
             if (_storeRightButton)
