@@ -30,6 +30,7 @@ namespace _Core.UI.RadialMenu
         [Header("Events")]
         [SerializeField] private UnityEvent _onClick = new UnityEvent();
         [SerializeField] private UnityEvent _onPointerEnter = new UnityEvent();
+        [SerializeField] private UnityEvent _onPointerExit = new UnityEvent();
         [SerializeField] private UnityEvent<bool> _onSelectionChanged = new UnityEvent<bool>();
         [SerializeField] private UnityEvent<string> _onTitleChanged = new UnityEvent<string>();
         [SerializeField] private RadialMenuSectorDataEvent _onDataBound = new RadialMenuSectorDataEvent();
@@ -41,6 +42,7 @@ namespace _Core.UI.RadialMenu
 
         public UnityEvent OnClick => _onClick;
         public UnityEvent OnPointerEnterEvent => _onPointerEnter;
+        public UnityEvent OnPointerExitEvent => _onPointerExit;
         public UnityEvent<bool> OnSelectionChanged => _onSelectionChanged;
         public UnityEvent<string> OnTitleChanged => _onTitleChanged;
         public RadialMenuSectorDataEvent OnDataBound => _onDataBound;
@@ -145,9 +147,17 @@ namespace _Core.UI.RadialMenu
         public override void OnPointerExit(PointerEventData eventData)
         {
             base.OnPointerExit(eventData);
+            _onPointerExit?.Invoke();
 
-            if (!_menu)
+            if (_menu)
+            {
+                if (_menu.SelectedIndex == _index)
+                    _menu.ClearSelection();
+            }
+            else
+            {
                 SetSelected(false);
+            }
         }
 
         public void OnPointerClick(PointerEventData eventData)
