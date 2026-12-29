@@ -136,7 +136,7 @@ https://github.com/namespace-software/sys.git?path=/Assets/com.promvr.inventory#
 2. Импортируйте sample **Radial Menu Integration**.
 3. Создайте нужное количество секторов `RadialMenuSectorView` и добавьте их в список **Sector Views** компонента `RadialMenu`.
 4. Назначьте Image в поле **Icon** каждого сектора.
-5. При необходимости назначьте центральный TMP-текст для отображения названия выбранного предмета.
+5. В поле **Item Title** компонента `InventoryRadialMenuPresenter` назначьте центральный TMP_Text для отображения названия выбранного предмета.
 6. Добавьте `InventoryRadialMenuPresenter` и назначьте `InventoryService` и `RadialMenu`.
 7. Для автоматического размещения иконок добавьте `RadialMenuIconPosition` и нажмите **Calculate Icon Position** в Inspector.
 
