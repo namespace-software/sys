@@ -67,6 +67,29 @@ https://github.com/namespace-software/sys.git?path=/Assets/com.promvr.inventory#
 5. На компоненте `RadialMenu` отключите **Auto Generate Sectors** и добавьте созданные сектора в список **Sector Views** в нужном порядке.
 6. Создайте в центре меню объект TextMeshPro (обычный или TextMeshProUGUI) и назначьте его в поле **Selected Item Title** компонента `RadialMenu`.
 
+### Позиционирование иконок в секторах
+
+Для автоматического расчёта позиции используйте компонент `RadialMenuIconPosition`:
+
+1. Скопируйте `RadialMenuIconPosition.cs` из `Runtime/Integrations~/RadialMenu` в обычную Runtime-папку проекта.
+2. Скопируйте `RadialMenuIconPositionEditor.cs` из `Editor~` в папку `Editor` проекта. Это добавит кнопку расчёта непосредственно в Inspector.
+3. Добавьте `RadialMenuIconPosition` на объект сектора или отдельный объект-иконку. Назначьте **Radial Menu** и **Icon Rect**.
+4. Укажите **Sector Index** — индекс сектора в списке `Sector Views`, начиная с нуля. **Sector Count** оставьте равным нулю, чтобы использовать количество заранее созданных секторов.
+5. Настройте **Radial Position** и нажмите **Calculate Icon Position**.
+
+Значение **Radial Position** не ограничено диапазоном 0–1:
+
+| Значение | Положение |
+|---:|---|
+| 0 | Внутренний край |
+| 0.5 | Середина сектора по радиусу |
+| 1 | Внешний край |
+| 1.1 | Немного за внешним краем |
+| 1.5 | Дальше за внешним краем |
+| -0.2 | За внутренним краем |
+
+**Angle Offset** позволяет дополнительно сдвинуть иконку по углу. После изменения геометрии меню или параметров позиционирования повторно нажмите кнопку — позиция рассчитывается в Edit Mode и сохраняется в RectTransform.
+
 ### Настройка Inventory
 
 1. Добавьте `InventoryRadialMenuPresenter` на объект сцены.
@@ -75,7 +98,6 @@ https://github.com/namespace-software/sys.git?path=/Assets/com.promvr.inventory#
 4. При наведении или выборе сектора центральный TMP-текст Radial Menu покажет название соответствующего предмета.
 
 Сектора не создаются и не удаляются интеграцией: используются только объекты из списка **Sector Views**. Пустые сектора остаются на месте. Если предметов в инвентаре больше, чем подготовлено секторов, лишние предметы не будут отображены.
-
 
 ## Помещение предметов через триггер
 
@@ -117,9 +139,9 @@ https://github.com/namespace-software/sys.git?path=/Assets/com.promvr.inventory#
 - **HurricaneVR/HVRInventoryRigAdapter.cs** — адаптер для HVRHandGrabber.
 - **ScenarioSystem/InventoryCondition.cs** — условие сценария, ожидающее предмет с заданным ID.
 - **RadialMenu/InventoryRadialMenuPresenter.cs** — связывает инвентарь с PromVR Radial Menu.
+- **RadialMenu/RadialMenuIconPosition.cs** — рассчитывает положение иконки в секторе Radial Menu.
 
-Для использования интеграций скопируйте нужные исходники из `Runtime/Integrations~` в обычную Runtime-папку проекта после установки соответствующих зависимостей.
-
+Для использования интеграций скопируйте нужные исходники из `Runtime/Integrations~` в обычную Runtime-папку проекта после установки соответствующих зависимостей. Для кнопки позиционирования также скопируйте соответствующий editor-скрипт из `Editor~` в папку `Editor` проекта.
 
 ## Работа с предметами
 
@@ -161,6 +183,7 @@ com.promvr.inventory/
 │   ├── InventoryTrigger.cs
 │   ├── InventoryStorageTrigger.cs
 │   └── Integrations~/
+├── Editor~/
 ├── Samples~/
 │   └── Basic Inventory/
 ├── package.json
