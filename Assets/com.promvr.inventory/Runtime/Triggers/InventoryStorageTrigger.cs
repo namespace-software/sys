@@ -24,6 +24,18 @@ namespace _Core.Inventory
             if (!item)
                 return;
 
+            if (_inventory.TryGetHeldItem(InventoryHand.Left, out InventoryItem leftItem) && leftItem == item)
+            {
+                _inventory.TryStoreHeldItem(InventoryHand.Left);
+                return;
+            }
+
+            if (_inventory.TryGetHeldItem(InventoryHand.Right, out InventoryItem rightItem) && rightItem == item)
+            {
+                _inventory.TryStoreHeldItem(InventoryHand.Right);
+                return;
+            }
+
             _inventory.TryStoreWorldItem(item);
         }
     }
