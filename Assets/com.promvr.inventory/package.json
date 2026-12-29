@@ -33,5 +33,7 @@
       "description": "Optional integration with PromVR Radial Menu. Requires com.promvr.radial-menu.",
       "path": "Samples~/Radial Menu Integration"
     }
-  ]
+  ],
+  "documentationUrl": "https://github.com/namespace-software/sys/tree/feature/vr-inventory/Assets/com.promvr.inventory#readme",
+  "changelogUrl": "https://github.com/namespace-software/sys/blob/feature/vr-inventory/Assets/com.promvr.inventory/CHANGELOG.md"
 }
