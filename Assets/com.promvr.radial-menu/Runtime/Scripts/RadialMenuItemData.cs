@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace _Core.UI.RadialMenu
 {
-    /// <summary>
-    /// Data displayed by one radial menu entry.
-    /// </summary>
+    
+    
+    
     [Serializable]
     public sealed class RadialMenuItemData
     {
