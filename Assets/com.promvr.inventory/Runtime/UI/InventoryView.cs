@@ -9,6 +9,8 @@ namespace _Core.Inventory.UI
     public sealed class InventoryView : MonoBehaviour
     {
         /// <summary>Defines how the view obtains its slot objects.</summary>
+        public enum SlotCreationMode { /// <summary>Uses slot views that are already placed under the slots container.</summary>
+        public enum SlotCreationMode { Preconfigured, /// <summary>Creates slot views from the configured prefab.</summary>
         public enum SlotCreationMode { Preconfigured, GenerateFromPrefab }
 
         [SerializeField] private InventoryService _inventory;
