@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using _Core.UI.RadialMenu;
+using TMPro;
 using UnityEngine;
 
 namespace _Core.Inventory.Integrations
@@ -14,6 +15,7 @@ namespace _Core.Inventory.Integrations
         [Header("References")]
         [SerializeField] private InventoryService _inventory;
         [SerializeField] private RadialMenu _radialMenu;
+        [SerializeField] private TMP_Text _itemTitle;
 
         [Header("Behaviour")]
         [SerializeField] private bool _closeAfterSuccessfulRetrieval = true;
@@ -32,6 +34,8 @@ namespace _Core.Inventory.Integrations
 
         private void OnEnable()
         {
+            SetHoveredItem(null);
+
             if (_inventory)
                 _inventory.OnChanged += HandleInventoryChanged;
 
@@ -48,6 +52,8 @@ namespace _Core.Inventory.Integrations
 
         private void OnDisable()
         {
+            SetHoveredItem(null);
+
             if (_inventory)
                 _inventory.OnChanged -= HandleInventoryChanged;
 
@@ -99,7 +105,7 @@ namespace _Core.Inventory.Integrations
 
             _menuItems.Clear();
             _stacksByMenuItem.Clear();
-            HoveredItem = null;
+            SetHoveredItem(null);
 
             int sectorCount = sectors.Count;
             int stackIndex = 0;
@@ -135,9 +141,23 @@ namespace _Core.Inventory.Integrations
 
         private void HandleSelectedItemChanged(RadialMenuItemData selectedItem)
         {
-            HoveredItem = selectedItem != null && _stacksByMenuItem.ContainsKey(selectedItem)
+            RadialMenuItemData validItem = selectedItem != null &&
+                                           _stacksByMenuItem.ContainsKey(selectedItem)
                 ? selectedItem
                 : null;
+
+            SetHoveredItem(validItem);
+        }
+
+        private void SetHoveredItem(RadialMenuItemData item)
+        {
+            HoveredItem = item;
+
+            if (_itemTitle)
+            {
+                _itemTitle.text = item != null ? item.Title : string.Empty;
+                _itemTitle.enabled = item != null;
+            }
 
             ItemHovered?.Invoke(HoveredItem);
         }
