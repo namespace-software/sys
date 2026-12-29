@@ -5,9 +5,9 @@ using UnityEngine.UI;
 
 namespace _Core.UI.RadialMenu
 {
-    /// <summary>
-    /// Visual representation and pointer interaction for one radial menu entry.
-    /// </summary>
+    
+    
+    
     public sealed class RadialMenuItemView : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
     {
         [SerializeField] private Image _icon;
