@@ -146,8 +146,8 @@ namespace _Core.Inventory
             }
         }
 
-        /// <summary>Stores an item from the world without using the rig adapter.</summary>
-        /// <param name="item">The world item to store.</param>
+        /// <summary>Stores an item from a trigger, releasing it first when it is currently held by the rig.</summary>
+        /// <param name="item">The item to store.</param>
         /// <returns><see langword="true"/> when the item was stored.</returns>
         public bool TryStoreWorldItem(InventoryItem item)
         {
@@ -157,6 +157,21 @@ namespace _Core.Inventory
             _isBusy = true;
             try
             {
+                if (_rigAdapter != null)
+                {
+                    for (int i = 0; i < 2; i++)
+                    {
+                        InventoryHand hand = i == 0 ? InventoryHand.Left : InventoryHand.Right;
+                        if (!_rigAdapter.TryGetHeldItem(hand, out InventoryItem heldItem) || heldItem != item)
+                            continue;
+
+                        if (!_rigAdapter.TryRelease(hand))
+                            return false;
+
+                        break;
+                    }
+                }
+
                 return StoreReleasedItem(item);
             }
             finally
