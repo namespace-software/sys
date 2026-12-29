@@ -110,6 +110,8 @@ namespace _Core.Inventory.Integrations
             int sectorCount = sectors.Count;
             int stackIndex = 0;
 
+            Debug.Log($"[InventoryRadialMenuPresenter] Refresh started. Sectors={sectorCount}, InventoryStacks={stacks.Count}, TitleRef={GetTitleReference()}", this);
+
             while (stackIndex < stacks.Count && _menuItems.Count < sectorCount)
             {
                 InventoryStack stack = stacks[stackIndex++];
@@ -136,6 +138,9 @@ namespace _Core.Inventory.Integrations
             while (_menuItems.Count < sectorCount)
                 _menuItems.Add(new RadialMenuItemData(string.Empty));
 
+            Debug.Log($"[InventoryRadialMenuPresenter] SetItems: Items={_menuItems.Count}, MappedStacks={_stacksByMenuItem.Count}, SectorViews={sectors.Count}. " +
+                      $"Items=[{string.Join(", ", _menuItems.ConvertAll(item => item == null ? "<null>" : $"'{item.Title}' (mapped={_stacksByMenuItem.ContainsKey(item)})"))}]", this);
+
             _radialMenu.SetItems(_menuItems);
         }
 
@@ -146,10 +151,13 @@ namespace _Core.Inventory.Integrations
 
         private void HandleSelectedItemChanged(RadialMenuItemData selectedItem)
         {
-            RadialMenuItemData validItem = selectedItem != null &&
-                                           _stacksByMenuItem.ContainsKey(selectedItem)
-                ? selectedItem
-                : null;
+            bool isMapped = selectedItem != null && _stacksByMenuItem.ContainsKey(selectedItem);
+            RadialMenuItemData validItem = isMapped ? selectedItem : null;
+
+            Debug.Log($"[InventoryRadialMenuPresenter] SelectedItemChanged. " +
+                      $"Index={_radialMenu.SelectedIndex}, Item={(selectedItem == null ? "<null>" : $"'{selectedItem.Title}'")}, " +
+                      $"Mapped={isMapped}, Result={(validItem == null ? "<null>" : $"'{validItem.Title}'")}, " +
+                      $"TitleRef={GetTitleReference()}", this);
 
             SetHoveredItem(validItem);
         }
@@ -162,9 +170,21 @@ namespace _Core.Inventory.Integrations
             {
                 _itemTitle.text = item != null ? item.Title : string.Empty;
                 _itemTitle.enabled = item != null;
+                Debug.Log($"[InventoryRadialMenuPresenter] SetHoveredItem. " +
+                          $"Item={(item == null ? "<null>" : $"'{item.Title}'")}, " +
+                          $"TMP='{_itemTitle.text}', Enabled={_itemTitle.enabled}, Active={_itemTitle.gameObject.activeInHierarchy}", this);
+            }
+            else
+            {
+                Debug.LogWarning("[InventoryRadialMenuPresenter] Item Title TMP reference is NOT assigned.", this);
             }
 
             ItemHovered?.Invoke(HoveredItem);
+        }
+
+        private string GetTitleReference()
+        {
+            return _itemTitle ? $"{_itemTitle.name} (InstanceID={_itemTitle.GetInstanceID()})" : "<missing>";
         }
 
         private void HandleItemSelected(RadialMenuItemData menuItem)
