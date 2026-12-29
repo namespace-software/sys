@@ -1,10 +1,10 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Generates a ring-sector mesh and filters raycasts to its visible sector.
-/// Can be configured in the Inspector or controlled at runtime through SetSector.
-/// </summary>
+
+
+
+
 [AddComponentMenu("UI/Radial Menu/Sector Graphic")]
 [RequireComponent(typeof(RectTransform))]
 public class RadialMenuSectorGraphic : MaskableGraphic, ICanvasRaycastFilter
@@ -68,10 +68,10 @@ public class RadialMenuSectorGraphic : MaskableGraphic, ICanvasRaycastFilter
         set { _segmentsPerCircle = Mathf.Max(1, value); SetVerticesDirty(); }
     }
 
-    /// <summary>
-    /// Configures this graphic to represent a sector.
-    /// Gap is measured in canvas units, not degrees.
-    /// </summary>
+    
+    
+    
+    
     public void SetSector(
         float startAngle,
         float sweepAngle,
