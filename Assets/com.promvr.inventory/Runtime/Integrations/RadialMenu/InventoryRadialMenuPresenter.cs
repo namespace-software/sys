@@ -131,6 +131,11 @@ namespace _Core.Inventory.Integrations
                     "Only the first available stacks are displayed.",
                     this);
 
+            // Keep every sector bound so hovering an empty sector still produces a
+            // selection change. The presenter maps these placeholders to null.
+            while (_menuItems.Count < sectorCount)
+                _menuItems.Add(new RadialMenuItemData(string.Empty));
+
             _radialMenu.SetItems(_menuItems);
         }
 
