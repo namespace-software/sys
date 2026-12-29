@@ -6,6 +6,7 @@ namespace _Core.Inventory.Integrations
 {
     /// <summary>
     /// Displays inventory stacks in preconfigured radial menu sectors.
+    /// Hovering a populated sector retrieves its item from the inventory.
     /// This optional integration requires the PromVR Radial Menu package.
     /// </summary>
     public sealed class InventoryRadialMenuPresenter : MonoBehaviour
@@ -18,8 +19,8 @@ namespace _Core.Inventory.Integrations
         [SerializeField] private bool _closeAfterSuccessfulRetrieval = true;
 
         private readonly List<RadialMenuItemData> _menuItems = new List<RadialMenuItemData>();
-        private readonly Dictionary<RadialMenuItemData, InventoryStack> _stacksByMenuItem =
-            new Dictionary<RadialMenuItemData, InventoryStack>();
+        private readonly Dictionary<int, InventoryStack> _stacksBySectorIndex =
+            new Dictionary<int, InventoryStack>();
 
         private bool _previousCloseOnSelection;
 
@@ -32,7 +33,7 @@ namespace _Core.Inventory.Integrations
             {
                 _previousCloseOnSelection = _radialMenu.CloseOnSelection;
                 _radialMenu.CloseOnSelection = false;
-                _radialMenu.ItemSelected += HandleItemSelected;
+                _radialMenu.SelectionChanged += HandleSelectionChanged;
             }
 
             Refresh();
@@ -45,7 +46,7 @@ namespace _Core.Inventory.Integrations
 
             if (_radialMenu)
             {
-                _radialMenu.ItemSelected -= HandleItemSelected;
+                _radialMenu.SelectionChanged -= HandleSelectionChanged;
                 _radialMenu.CloseOnSelection = _previousCloseOnSelection;
             }
         }
@@ -89,7 +90,7 @@ namespace _Core.Inventory.Integrations
             IReadOnlyList<InventoryStack> stacks = _inventory.Items;
 
             _menuItems.Clear();
-            _stacksByMenuItem.Clear();
+            _stacksBySectorIndex.Clear();
 
             int sectorCount = sectors.Count;
             int stackIndex = 0;
@@ -109,8 +110,6 @@ namespace _Core.Inventory.Integrations
 
                 if (stack == null)
                 {
-                    // Keep the item list aligned with the fixed sector count.
-                    // The corresponding view is unbound after SetItems.
                     _menuItems.Add(new RadialMenuItemData(string.Empty));
                     continue;
                 }
@@ -119,9 +118,8 @@ namespace _Core.Inventory.Integrations
                     ? $"{stack.DisplayName} ({stack.Count})"
                     : stack.DisplayName;
 
-                RadialMenuItemData menuItem = new RadialMenuItemData(title, stack.Icon);
-                _menuItems.Add(menuItem);
-                _stacksByMenuItem.Add(menuItem, stack);
+                _menuItems.Add(new RadialMenuItemData(title, stack.Icon));
+                _stacksBySectorIndex.Add(sectorIndex, stack);
             }
 
             if (stackIndex < stacks.Count)
@@ -131,13 +129,6 @@ namespace _Core.Inventory.Integrations
                     this);
 
             _radialMenu.SetItems(_menuItems);
-
-            // Empty sectors must not receive pointer selection or item-selection callbacks.
-            for (int i = _stacksByMenuItem.Count; i < sectors.Count; i++)
-            {
-                if (sectors[i])
-                    sectors[i].Unbind();
-            }
         }
 
         private void HandleInventoryChanged()
@@ -145,10 +136,10 @@ namespace _Core.Inventory.Integrations
             Refresh();
         }
 
-        private void HandleItemSelected(RadialMenuItemData menuItem)
+        private void HandleSelectionChanged(int sectorIndex)
         {
-            if (menuItem == null ||
-                !_stacksByMenuItem.TryGetValue(menuItem, out InventoryStack stack))
+            if (sectorIndex < 0 ||
+                !_stacksBySectorIndex.TryGetValue(sectorIndex, out InventoryStack stack))
                 return;
 
             if (_inventory.TryRetrieveItem(stack) && _closeAfterSuccessfulRetrieval)
