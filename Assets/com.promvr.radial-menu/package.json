@@ -1,0 +1,14 @@
+{
+  "name": "com.promvr.radial-menu",
+  "version": "1.0.0",
+  "displayName": "PromVR Radial Menu",
+  "description": "Reusable radial menu UI system for Unity uGUI with configurable sector geometry and editor generation tools.",
+  "unity": "6000.0",
+  "author": {
+    "name": "PromVR"
+  },
+  "dependencies": {
+    "com.unity.ugui": "2.0.0",
+    "com.unity.textmeshpro": "3.0.9"
+  }
+}

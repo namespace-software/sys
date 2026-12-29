@@ -1,0 +1,162 @@
+# PromVR Radial Menu
+
+**PromVR Radial Menu** — модульный UPM-пакет для создания кругового меню на базе Unity UI (uGUI).
+
+## Возможности
+
+- Круговое меню с настраиваемым угловым диапазоном: полный круг или частичная дуга.
+- Настраиваемые внутренний и внешний радиусы.
+- Равномерное распределение элементов по дуге.
+- Линейный зазор между секторами с одинаковой шириной у внутреннего и внешнего края.
+- Генерация и синхронизация секторов в Unity Editor.
+- Сохранение созданных экземпляров и ручной настройки дочерних RectTransform.
+- Наведение, выбор и подтверждение через Unity EventSystem.
+- Стандартные переходы Selectable и настройка цветов через Inspector.
+- C# events и UnityEvents для интеграции с пользовательской логикой.
+
+## Требования
+
+- Unity 6.0 или новее.
+- Unity UI (uGUI).
+- TextMeshPro.
+
+Зависимости устанавливаются через Package Manager автоматически.
+
+## Быстрый старт
+
+1. Создайте UI-объект с компонентом RadialMenu.
+2. Назначьте Menu Rect или оставьте поле пустым — тогда будет использован RectTransform самого объекта.
+3. Назначьте префаб сектора в поле Sector Prefab. В качестве основы можно использовать Sector.prefab из пакета.
+4. Добавьте элементы в список Items.
+5. Оставьте включённым Auto Generate Sectors.
+6. Нажмите **Generate Sectors** в Inspector компонента RadialMenu.
+7. При необходимости раскройте __GeneratedSectors и настройте расположение иконок и заголовков внутри каждого сектора.
+8. Убедитесь, что в сцене есть EventSystem, а на Canvas — GraphicRaycaster.
+
+Пример заполнения меню из кода:
+
+```csharp
+using System.Collections.Generic;
+using _Core.UI.RadialMenu;
+using UnityEngine;
+
+public sealed class RadialMenuExample : MonoBehaviour
+{
+    [SerializeField] private RadialMenu _menu;
+    [SerializeField] private Sprite _firstIcon;
+    [SerializeField] private Sprite _secondIcon;
+
+    private void Start()
+    {
+        _menu.SetItems(new List<RadialMenuItemData>
+        {
+            new RadialMenuItemData("First", _firstIcon),
+            new RadialMenuItemData("Second", _secondIcon)
+        });
+
+        _menu.ItemSelected += HandleItemSelected;
+    }
+
+    private void OnDestroy()
+    {
+        if (_menu != null)
+            _menu.ItemSelected -= HandleItemSelected;
+    }
+
+    private void HandleItemSelected(RadialMenuItemData item)
+    {
+        Debug.Log($"Selected: {item.Title}");
+    }
+}
+```
+
+Открытие меню:
+
+```csharp
+_menu.Open();
+```
+
+## Настройка геометрии
+
+Параметры находятся в секции Sector Layout компонента RadialMenu.
+
+| Параметр | Описание |
+| --- | --- |
+| Start Angle | Начальный угол меню. 0° направлен вверх. |
+| Arc Angle | Общий угловой диапазон меню, от 0° до 360°. |
+| Clockwise | Направление распределения секторов. |
+| Inner Radius | Радиус внутренней границы кольца. |
+| Outer Radius | Радиус внешней границы кольца. |
+| Sector Gap | Линейная ширина промежутка между соседними секторами в единицах Canvas. |
+
+Угловой диапазон делится поровну между элементами. Sector Gap задаёт линейную ширину зазора, поэтому видимый промежуток не расширяется к внешнему краю кольца.
+
+Геометрия сектора строится компонентом RadialMenuSectorGraphic. Он также фильтрует raycast, чтобы клики проходили только по видимой части сектора.
+
+## Генерация секторов в Editor
+
+У компонента RadialMenu есть три команды:
+
+- **Generate Sectors** — создаёт или удаляет экземпляры так, чтобы их количество совпадало с количеством элементов. Существующие экземпляры по возможности сохраняются.
+- **Refresh Sectors** — обновляет данные и геометрию, не меняя RectTransform дочерних иконок и заголовков.
+- **Clear Generated Sectors** — удаляет только контейнер и экземпляры, созданные этим меню.
+
+Сгенерированные объекты находятся в дочернем контейнере __GeneratedSectors и сохраняются в сцене. Изменения префаба сектора не требуются.
+
+Если автоматическая генерация отключена, назначьте заранее размещённые RadialMenuSectorView в список Sector Views.
+
+## Визуальные состояния
+
+RadialMenuSectorView наследуется от Unity Selectable. Цветовые переходы настраиваются стандартными средствами Unity в Inspector:
+
+- Transition — например, Color Tint.
+- Target Graphic — компонент RadialMenuSectorGraphic.
+- Normal Color, Highlighted Color, Pressed Color, Selected Color, Disabled Color.
+- Fade Duration.
+
+Логически выбранный сектор использует встроенное состояние Selected. При наведении и нажатии сохраняется приоритет стандартных состояний Unity.
+
+## API
+
+### RadialMenu
+
+- SetItems(IReadOnlyList<RadialMenuItemData> items) — заменить набор элементов.
+- GenerateSectors() — синхронизировать созданные сектора с количеством элементов.
+- RefreshSectors() — обновить привязку данных и геометрию.
+- ClearGeneratedSectors() — удалить сгенерированные сектора.
+- GetItem(int index) — получить элемент по индексу.
+- SelectItem(int index) / SelectItem(RadialMenuItemData item) — выбрать элемент.
+- ConfirmSelection() — подтвердить текущий выбор.
+- Open(), Close(), Toggle() — управлять видимостью.
+
+Свойства состояния: SelectedIndex, SelectedItem, Items, SectorViews, IsOpen.
+
+События: SelectionChanged, ItemSelected, а также UnityEvents OnSelectionChanged и OnItemSelected.
+
+### RadialMenuSectorView
+
+- Bind(data, menu, index) — привязать данные и меню.
+- Unbind() — снять привязку.
+- SetContent(title, icon) — изменить отображаемое содержимое.
+- SetSelected(bool selected) — изменить состояние выбора.
+
+### RadialMenuSectorGraphic
+
+- SetSector(...) — настроить геометрию сектора.
+- InnerRadius, OuterRadius, StartAngle, SweepAngle, Clockwise, Gap — параметры геометрии.
+
+## Структура
+
+```text
+RadialMenu/
+├── Editor/
+│   └── RadialMenuEditor.cs
+├── RadialMenu.cs
+├── RadialMenuItemData.cs
+├── RadialMenuSectorGraphic.cs
+├── RadialMenuSectorView.cs
+├── Sector.prefab
+├── package.json
+├── README.md
+└── CHANGELOG.md
+```
