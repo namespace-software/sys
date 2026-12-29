@@ -29,8 +29,7 @@ namespace _Core.Inventory
         private void Awake()
         {
             _rigAdapter = _rigAdapterComponent as IInventoryRigAdapter;
-            if (_rigAdapter == null)
-                
+
         }
 
         public bool HasItem(string itemId)
