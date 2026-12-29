@@ -39,7 +39,7 @@ namespace _Core.Inventory.Integrations
             {
                 _previousCloseOnSelection = _radialMenu.CloseOnSelection;
                 _radialMenu.CloseOnSelection = false;
-                _radialMenu.SelectionChanged += HandleSelectionChanged;
+                _radialMenu.SelectedItemChanged += HandleSelectedItemChanged;
                 _radialMenu.ItemSelected += HandleItemSelected;
             }
 
@@ -53,7 +53,7 @@ namespace _Core.Inventory.Integrations
 
             if (_radialMenu)
             {
-                _radialMenu.SelectionChanged -= HandleSelectionChanged;
+                _radialMenu.SelectedItemChanged -= HandleSelectedItemChanged;
                 _radialMenu.ItemSelected -= HandleItemSelected;
                 _radialMenu.CloseOnSelection = _previousCloseOnSelection;
             }
@@ -104,26 +104,11 @@ namespace _Core.Inventory.Integrations
             int sectorCount = sectors.Count;
             int stackIndex = 0;
 
-            for (int sectorIndex = 0; sectorIndex < sectorCount; sectorIndex++)
+            while (stackIndex < stacks.Count && _menuItems.Count < sectorCount)
             {
-                InventoryStack stack = null;
-
-                while (stackIndex < stacks.Count)
-                {
-                    stack = stacks[stackIndex++];
-                    if (stack != null && stack.Item && stack.Count > 0)
-                        break;
-
-                    stack = null;
-                }
-
-                if (stack == null)
-                {
-                    // Keep the item list aligned with the fixed sector count.
-                    // The corresponding view is unbound after SetItems.
-                    _menuItems.Add(new RadialMenuItemData(string.Empty));
+                InventoryStack stack = stacks[stackIndex++];
+                if (stack == null || !stack.Item || stack.Count <= 0)
                     continue;
-                }
 
                 string title = stack.MaxStackSize > 1
                     ? $"{stack.DisplayName} ({stack.Count})"
@@ -141,13 +126,6 @@ namespace _Core.Inventory.Integrations
                     this);
 
             _radialMenu.SetItems(_menuItems);
-
-            // Empty sectors must not receive pointer selection or item-selection callbacks.
-            for (int i = _stacksByMenuItem.Count; i < sectors.Count; i++)
-            {
-                if (sectors[i])
-                    sectors[i].Unbind();
-            }
         }
 
         private void HandleInventoryChanged()
@@ -155,14 +133,12 @@ namespace _Core.Inventory.Integrations
             Refresh();
         }
 
-        private void HandleSelectionChanged(int sectorIndex)
+        private void HandleSelectedItemChanged(RadialMenuItemData selectedItem)
         {
-            RadialMenuItemData menuItem = _radialMenu.GetItem(sectorIndex);
+            HoveredItem = selectedItem != null && _stacksByMenuItem.ContainsKey(selectedItem)
+                ? selectedItem
+                : null;
 
-            if (menuItem != null && !_stacksByMenuItem.ContainsKey(menuItem))
-                menuItem = null;
-
-            HoveredItem = menuItem;
             ItemHovered?.Invoke(HoveredItem);
         }
 
