@@ -12,6 +12,7 @@
 - Сохранение созданных экземпляров и ручной настройки дочерних RectTransform.
 - Наведение, выбор и подтверждение через Unity EventSystem.
 - Стандартные переходы Selectable и настройка цветов через Inspector.
+- Отображение названия выбранного сектора в центральном TMP Text.
 - C# events и UnityEvents для интеграции с пользовательской логикой.
 
 ## Требования
@@ -48,12 +49,13 @@ https://github.com/namespace-software/sys.git?path=/Assets/Runtime/UI/RadialMenu
 
 1. Создайте UI-объект с компонентом RadialMenu.
 2. Назначьте Menu Rect или оставьте поле пустым — тогда будет использован RectTransform самого объекта.
-3. Назначьте префаб сектора в поле Sector Prefab. В качестве основы можно использовать Sector.prefab из пакета.
-4. Добавьте элементы в список Items.
-5. Оставьте включённым Auto Generate Sectors.
-6. Нажмите **Generate Sectors** в Inspector компонента RadialMenu.
-7. При необходимости раскройте __GeneratedSectors и настройте расположение иконок и заголовков внутри каждого сектора.
-8. Убедитесь, что в сцене есть EventSystem, а на Canvas — GraphicRaycaster.
+3. При необходимости добавьте в центр меню TMP Text и назначьте его в поле Selected Item Title.
+4. Назначьте префаб сектора в поле Sector Prefab. В качестве основы можно использовать Sector.prefab из пакета.
+5. Добавьте элементы в список Items.
+6. Оставьте включённым Auto Generate Sectors.
+7. Нажмите **Generate Sectors** в Inspector компонента RadialMenu.
+8. При необходимости раскройте __GeneratedSectors и настройте расположение иконки и заголовка внутри каждого сектора.
+9. Убедитесь, что в сцене есть EventSystem, а на Canvas — GraphicRaycaster.
 
 Пример заполнения меню из кода:
 
@@ -153,7 +155,7 @@ RadialMenuSectorView наследуется от Unity Selectable. Цветов�
 
 Свойства состояния: SelectedIndex, SelectedItem, Items, SectorViews, IsOpen.
 
-События: SelectionChanged, ItemSelected, а также UnityEvents OnSelectionChanged и OnItemSelected.
+События: SelectionChanged, ItemSelected, а также UnityEvents OnSelectionChanged и OnItemSelected. Поле Selected Item Title автоматически показывает название сектора при наведении/выборе и очищается при сбросе выбора.
 
 ### RadialMenuSectorView
 
