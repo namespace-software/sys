@@ -2,11 +2,17 @@
   "name": "com.promvr.inventory",
   "version": "1.0.0",
   "displayName": "PromVR Inventory",
-  "description": "Modular inventory system for Unity with stackable items, UI views, and pluggable rig adapters.",
+  "description": "Modular Unity inventory system with stackable items, UI views, and optional VR rig integrations.",
   "unity": "6000.0",
   "author": {
     "name": "PromVR"
   },
+  "keywords": [
+    "inventory",
+    "vr",
+    "ui",
+    "promvr"
+  ],
   "dependencies": {
     "com.unity.ugui": "2.0.0",
     "com.unity.textmeshpro": "3.0.9"
@@ -14,8 +20,18 @@
   "samples": [
     {
       "displayName": "Basic Inventory",
-      "description": "Sample inventory slot prefab and item definition asset.",
+      "description": "Basic inventory item definition, UI slot prefab, and demo scene.",
       "path": "Samples~/Basic Inventory"
+    },
+    {
+      "displayName": "Hurricane VR Integration",
+      "description": "Optional adapter for Hurricane VR hand grabbers. Requires Hurricane VR.",
+      "path": "Samples~/Hurricane VR Integration"
+    },
+    {
+      "displayName": "Radial Menu Integration",
+      "description": "Optional integration with PromVR Radial Menu. Requires com.promvr.radial-menu.",
+      "path": "Samples~/Radial Menu Integration"
     }
   ]
 }
