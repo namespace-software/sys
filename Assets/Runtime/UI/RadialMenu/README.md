@@ -143,7 +143,6 @@ RadialMenuSectorView наследуется от Unity Selectable. Цветов�
 ### RadialMenu
 
 - SetItems(IReadOnlyList<RadialMenuItemData> items) — заменить набор элементов, пропуская пустые записи.
-- SetSlotItems(IReadOnlyList<RadialMenuItemData> items) — заменить содержимое слотов, сохраняя пустые позиции и фиксированное количество секторов.
 - GenerateSectors() — синхронизировать созданные сектора с количеством элементов.
 - RefreshSectors() — обновить привязку данных и геометрию.
 - ClearGeneratedSectors() — удалить сгенерированные сектора.

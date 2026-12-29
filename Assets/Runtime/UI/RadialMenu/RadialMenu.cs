@@ -146,24 +146,6 @@ namespace _Core.UI.RadialMenu
         }
 
         /// <summary>
-        /// Replaces slot contents without filtering empty slots.
-        /// Use this when sector views are predefined and their count must remain fixed.
-        /// </summary>
-        public void SetSlotItems(IReadOnlyList<RadialMenuItemData> items)
-        {
-            _items.Clear();
-
-            if (items != null)
-            {
-                for (int i = 0; i < items.Count; i++)
-                    _items.Add(items[i]);
-            }
-
-            ClearSelection();
-            RefreshSectors();
-        }
-
-        /// <summary>
         /// Synchronizes generated sector instances with the item count.
         /// Existing instances are preserved so their Inspector-authored content layout is not lost.
         /// </summary>
