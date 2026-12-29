@@ -5,9 +5,9 @@ using UnityEngine.UI;
 
 namespace _Core.Inventory.UI
 {
-    /// <summary>
-    /// Displays one stack and handles retrieving a single physical item from it.
-    /// </summary>
+    
+    
+    
     public sealed class InventorySlotView : MonoBehaviour
     {
         [SerializeField] private Button _button;
