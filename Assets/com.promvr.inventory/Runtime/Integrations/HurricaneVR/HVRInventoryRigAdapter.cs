@@ -6,15 +6,14 @@ using UnityEngine;
 
 namespace _Core.Inventory.Integrations.HurricaneVR
 {
-    
-    
-    
-    
+
+    /// <summary>Connects the inventory service to Hurricane VR hand grabbers.</summary>
     public sealed class HVRInventoryRigAdapter : MonoBehaviour, IInventoryRigAdapter
     {
         [SerializeField] private HVRHandGrabber _leftHand;
         [SerializeField] private HVRHandGrabber _rightHand;
 
+        /// <inheritdoc/>
         public bool TryGetHeldItem(InventoryHand hand, out InventoryItem item)
         {
             item = null;
@@ -30,12 +29,14 @@ namespace _Core.Inventory.Integrations.HurricaneVR
             return item;
         }
 
+        /// <inheritdoc/>
         public bool IsHandAvailable(InventoryHand hand)
         {
             HVRHandGrabber grabber = GetHand(hand);
             return grabber && grabber.AllowGrabbing && !grabber.IsGrabbing;
         }
 
+        /// <inheritdoc/>
         public bool TryRelease(InventoryHand hand)
         {
             HVRHandGrabber grabber = GetHand(hand);
@@ -46,6 +47,7 @@ namespace _Core.Inventory.Integrations.HurricaneVR
             return !grabber.GrabbedTarget;
         }
 
+        /// <inheritdoc/>
         public bool TryGrab(InventoryItem item, InventoryHand hand)
         {
             HVRHandGrabber grabber = GetHand(hand);
@@ -63,15 +65,12 @@ namespace _Core.Inventory.Integrations.HurricaneVR
 
             if (grabPoint)
             {
-                
-                
-                
+
                 grabber.Grab(grabbable, HVRGrabTrigger.Toggle, grabPoint);
             }
             else
             {
-                
-                
+
                 Transform itemTransform = grabbable.MainTransform;
                 itemTransform.SetPositionAndRotation(grabber.Palm.position, grabber.transform.rotation);
 
@@ -81,8 +80,6 @@ namespace _Core.Inventory.Integrations.HurricaneVR
                     grabbable.Rigidbody.angularVelocity = Vector3.zero;
                 }
 
-                
-                
                 HVRGrabTrigger previousTrigger = grabber.GrabTrigger;
                 grabber.GrabTrigger = HVRGrabTrigger.Toggle;
 
