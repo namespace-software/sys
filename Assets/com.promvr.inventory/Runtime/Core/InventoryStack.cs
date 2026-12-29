@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace _Core.Inventory
 {
-    /// <summary>
-    /// Runtime stack. Item is the inactive source object used to create physical instances.
-    /// </summary>
+    
+    
+    
     [Serializable]
     public sealed class InventoryStack
     {
