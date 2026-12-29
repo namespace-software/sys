@@ -11,15 +11,15 @@
 - Извлечение одной единицы из стека в свободную руку.
 - События добавления, извлечения и изменения содержимого инвентаря.
 - UI с заранее размещёнными слотами или генерацией слотов из префаба.
-- Отдельные Samples для интеграции с Hurricane VR и PromVR Radial Menu.
+- Интеграции с Hurricane VR и PromVR Radial Menu.
 
 ## Требования
 
 - Unity 6.0 или новее.
 - Unity UI (uGUI).
 - TextMeshPro.
-
-Интеграции Hurricane VR и PromVR Radial Menu требуют соответствующих пакетов и импортируются отдельно через Samples.
+- PromVR Radial Menu — устанавливается как обязательная зависимость пакета.
+- Hurricane VR — требуется для использования VR-адаптера и sample-сцены.
 
 ## Установка
 
@@ -39,17 +39,26 @@ https://github.com/namespace-software/sys.git?path=/Assets/com.promvr.inventory#
 }
 ```
 
+PromVR Radial Menu указан в `package.json` как обязательная UPM-зависимость версии `1.0.0`. Убедитесь, что пакет доступен Package Manager через используемый источник пакетов.
+
 Для стабильной установки используйте Git-тег релиза вместо имени ветки.
 
-## Samples
+## Sample
 
-После установки пакета откройте **Window → Package Management → Package Manager**, выберите **PromVR Inventory** и импортируйте нужный sample.
+После установки пакета откройте **Window → Package Management → Package Manager**, выберите **PromVR Inventory** и импортируйте **Inventory VR Demo**.
 
-| Sample | Назначение |
-|---|---|
-| **Basic Inventory** | Пример определения предмета, UI-слота и демонстрационной сцены. |
-| **Hurricane VR Integration** | Адаптер для `HVRHandGrabber`. Перед импортом установите Hurricane VR. |
-| **Radial Menu Integration** | Presenter и позиционирование иконок. Перед импортом установите PromVR Radial Menu. |
+Sample объединяет демонстрационные ассеты, сцену и интеграционный код:
+- `HVRInventoryRigAdapter` — связывает `InventoryService` с левым и правым `HVRHandGrabber`.
+- `InventoryRadialMenuPresenter` — отображает содержимое инвентаря в заранее созданных секторах Radial Menu.
+- `RadialMenuIconPosition` — рассчитывает положение иконки внутри сектора; кнопка **Calculate Icon Position** доступна в Inspector.
+
+Перед импортом sample установите Hurricane VR. PromVR Radial Menu устанавливается как зависимость PromVR Inventory.
+
+В сцене назначьте `HVRInventoryRigAdapter` на объект VR-рига, укажите в нём левые и правые `HVRHandGrabber`, а затем назначьте адаптер в поле **Rig Adapter Component** компонента `InventoryService`. Для кругового меню добавьте `InventoryRadialMenuPresenter`, назначьте `InventoryService`, `RadialMenu` и центральный TMP_Text в поле **Item Title**.
+
+Создайте нужное количество секторов `RadialMenuSectorView` и добавьте их в список **Sector Views** компонента `RadialMenu`. Назначьте Image в поле **Icon** каждого сектора. Интеграция использует заранее созданные сектора и не создаёт/не удаляет их. Если предметов меньше, чем секторов, оставшиеся сектора будут пустыми; лишние предметы не отображаются.
+
+Параметр **Radial Position** задаёт радиальное смещение: `0` — внутренний край, `0.5` — середина, `1` — внешний край. Значения за пределами диапазона `0–1` размещают иконку за границами сектора. **Angle Offset** задаёт дополнительное угловое смещение в градусах.
 
 ## Быстрый старт
 
@@ -73,10 +82,6 @@ https://github.com/namespace-software/sys.git?path=/Assets/com.promvr.inventory#
 | `InventoryStack` | Стек предметов одного типа. |
 | `InventoryHand` | Идентификатор левой или правой руки. |
 | `IInventoryRigAdapter` | Контракт для подключения операций захвата и отпускания предметов к ригу. |
-
-### Подключение собственного рига
-
-Реализуйте `IInventoryRigAdapter` и назначьте компонент в `InventoryService`. Адаптер должен поддерживать получение удерживаемого предмета, проверку доступности руки, отпускание и захват предмета.
 
 ## UI
 
@@ -122,28 +127,6 @@ https://github.com/namespace-software/sys.git?path=/Assets/com.promvr.inventory#
 
 События `OnItemAdded`, `OnItemRemoved` и `OnChanged` позволяют подписаться на изменение содержимого.
 
-## Интеграция с Hurricane VR
-
-1. Установите Hurricane VR.
-2. Импортируйте sample **Hurricane VR Integration**.
-3. Добавьте `HVRInventoryRigAdapter` на объект рига.
-4. Назначьте левые и правые `HVRHandGrabber`.
-5. Укажите этот компонент в поле **Rig Adapter Component** у `InventoryService`.
-
-## Интеграция с PromVR Radial Menu
-
-1. Установите пакет **PromVR Radial Menu**.
-2. Импортируйте sample **Radial Menu Integration**.
-3. Создайте нужное количество секторов `RadialMenuSectorView` и добавьте их в список **Sector Views** компонента `RadialMenu`.
-4. Назначьте Image в поле **Icon** каждого сектора.
-5. В поле **Item Title** компонента `InventoryRadialMenuPresenter` назначьте центральный TMP_Text для отображения названия выбранного предмета.
-6. Добавьте `InventoryRadialMenuPresenter` и назначьте `InventoryService` и `RadialMenu`.
-7. Для автоматического размещения иконок добавьте `RadialMenuIconPosition` и нажмите **Calculate Icon Position** в Inspector.
-
-Интеграция использует только заранее созданные сектора: она не создаёт и не удаляет их. Если предметов меньше, чем секторов, оставшиеся сектора будут пустыми. Если предметов больше, чем подготовлено секторов, лишние предметы не отображаются.
-
-Параметр **Radial Position** задаёт радиальное смещение: `0` — внутренний край, `0.5` — середина, `1` — внешний край. Значения за пределами диапазона `0–1` размещают иконку за границами сектора. **Angle Offset** задаёт дополнительное угловое смещение в градусах.
-
 ## Структура пакета
 
 ```text
@@ -154,12 +137,10 @@ com.promvr.inventory/
 │   └── UI/
 │       └── Triggers/
 ├── Samples~/
-│   ├── Basic Inventory/
-│   ├── Hurricane VR Integration/
-│   │   └── Runtime/
-│   └── Radial Menu Integration/
+│   └── Inventory VR Demo/
 │       ├── Editor/
-│       └── Runtime/
+│       ├── Runtime/
+│       └── Scenes/
 ├── package.json
 ├── README.md
 └── CHANGELOG.md
