@@ -5,9 +5,8 @@ using UnityEngine.UI;
 
 namespace _Core.Inventory.UI
 {
-    
-    
-    
+
+    /// <summary>Displays one inventory stack and forwards click requests.</summary>
     public sealed class InventorySlotView : MonoBehaviour
     {
         [SerializeField] private Button _button;
@@ -17,6 +16,10 @@ namespace _Core.Inventory.UI
 
         private Action _onClick;
 
+        /// <summary>Displays the specified stack and configures the slot's click action.</summary>
+        /// <param name="stack">The stack to display. Must contain a valid item.</param>
+        /// <param name="onClick">The action invoked when the populated slot is clicked.</param>
+        /// <exception cref="ArgumentNullException">Thrown when the stack is null or has no item.</exception>
         public void Bind(InventoryStack stack, Action onClick)
         {
             if (stack == null || !stack.Item)
@@ -43,6 +46,7 @@ namespace _Core.Inventory.UI
             SetButtonState(true);
         }
 
+        /// <summary>Clears the slot visuals and disables its button.</summary>
         public void BindEmpty()
         {
             if (_label)
