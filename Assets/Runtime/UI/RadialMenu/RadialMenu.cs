@@ -109,6 +109,7 @@ namespace _Core.UI.RadialMenu
         {
             EnsureMenuRect();
             FindGeneratedContainer();
+            UpdateSelectedItemTitle();
         }
 
         private void Start()
