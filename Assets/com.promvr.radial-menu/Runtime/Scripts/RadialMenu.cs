@@ -494,7 +494,7 @@ namespace _Core.UI.RadialMenu
             _onSelectionChanged?.Invoke(_selectedIndex);
         }
 
-        private void ClearSelection()
+        public void ClearSelection()
         {
             if (_selectedIndex == -1)
                 return;
