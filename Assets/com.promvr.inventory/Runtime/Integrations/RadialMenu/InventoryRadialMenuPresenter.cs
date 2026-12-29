@@ -5,7 +5,7 @@ using UnityEngine;
 namespace _Core.Inventory.Integrations
 {
     /// <summary>
-    /// Presents inventory stacks in a radial menu and retrieves one item from the selected stack.
+    /// Displays inventory stacks in preconfigured radial menu sectors.
     /// This optional integration requires the PromVR Radial Menu package.
     /// </summary>
     public sealed class InventoryRadialMenuPresenter : MonoBehaviour
@@ -76,21 +76,44 @@ namespace _Core.Inventory.Integrations
                 Open();
         }
 
-        /// <summary>Rebuilds radial menu entries from the current inventory stacks.</summary>
+        /// <summary>
+        /// Updates content in the existing sector views. The number of menu items always
+        /// matches the preconfigured sector count, so the menu keeps its existing layout.
+        /// </summary>
         public void Refresh()
         {
             if (!_inventory || !_radialMenu)
                 return;
 
+            IReadOnlyList<RadialMenuSectorView> sectors = _radialMenu.SectorViews;
+            IReadOnlyList<InventoryStack> stacks = _inventory.Items;
+
             _menuItems.Clear();
             _stacksByMenuItem.Clear();
 
-            IReadOnlyList<InventoryStack> stacks = _inventory.Items;
-            for (int i = 0; i < stacks.Count; i++)
+            int sectorCount = sectors.Count;
+            int stackIndex = 0;
+
+            for (int sectorIndex = 0; sectorIndex < sectorCount; sectorIndex++)
             {
-                InventoryStack stack = stacks[i];
-                if (stack == null || !stack.Item || stack.Count <= 0)
+                InventoryStack stack = null;
+
+                while (stackIndex < stacks.Count)
+                {
+                    stack = stacks[stackIndex++];
+                    if (stack != null && stack.Item && stack.Count > 0)
+                        break;
+
+                    stack = null;
+                }
+
+                if (stack == null)
+                {
+                    // Keep the item list aligned with the fixed sector count.
+                    // The corresponding view is unbound after SetItems.
+                    _menuItems.Add(new RadialMenuItemData(string.Empty));
                     continue;
+                }
 
                 string title = stack.MaxStackSize > 1
                     ? $"{stack.DisplayName} ({stack.Count})"
@@ -101,7 +124,20 @@ namespace _Core.Inventory.Integrations
                 _stacksByMenuItem.Add(menuItem, stack);
             }
 
+            if (stackIndex < stacks.Count)
+                Debug.LogWarning(
+                    $"Inventory has more stacks than the radial menu has sectors ({sectorCount}). " +
+                    "Only the first available stacks are displayed.",
+                    this);
+
             _radialMenu.SetItems(_menuItems);
+
+            // Empty sectors must not receive pointer selection or item-selection callbacks.
+            for (int i = _stacksByMenuItem.Count; i < sectors.Count; i++)
+            {
+                if (sectors[i])
+                    sectors[i].Unbind();
+            }
         }
 
         private void HandleInventoryChanged()
