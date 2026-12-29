@@ -10,10 +10,10 @@ namespace _Core.UI.RadialMenu
     [Serializable]
     public sealed class RadialMenuSectorDataEvent : UnityEvent<RadialMenuItemData> { }
 
-    /// <summary>
-    /// Displays and handles interaction for one radial-menu sector.
-    /// Content placement is authored directly through the child RectTransforms in the Inspector.
-    /// </summary>
+    
+    
+    
+    
     [AddComponentMenu("UI/Radial Menu/Sector View")]
     [DisallowMultipleComponent]
     public sealed class RadialMenuSectorView : Selectable, IPointerClickHandler, ISubmitHandler
@@ -62,7 +62,7 @@ namespace _Core.UI.RadialMenu
                 _initialized = true;
             }
 
-            // Apply the initial logical selection through Selectable's built-in transition.
+            
             DoStateTransition(currentSelectionState, true);
         }
 
@@ -123,7 +123,7 @@ namespace _Core.UI.RadialMenu
 
             IsSelected = selected;
 
-            // Keep Unity's current pointer/submit state; the override maps Normal to Selected.
+            
             DoStateTransition(currentSelectionState, false);
 
             _onSelectionChanged?.Invoke(selected);
@@ -133,14 +133,11 @@ namespace _Core.UI.RadialMenu
         {
             base.OnPointerEnter(eventData);
 
-            Debug.Log($"[RadialMenuSectorView] PointerEnter: {name}, Index={_index}, " +
-                      $"Interactable={IsInteractable()}, Data={(Data == null ? "<null>" : $"'{Data.Title}'")}, " +
-                      $"Menu={(_menu ? _menu.name : "<missing>")}, SelectedIndex={(_menu ? _menu.SelectedIndex : -999)}", this);
+            
 
             if (!IsInteractable() || Data == null)
             {
-                Debug.LogWarning($"[RadialMenuSectorView] PointerEnter ignored: {name}. " +
-                                 $"Interactable={IsInteractable()}, DataNull={Data == null}", this);
+                
                 return;
             }
 
@@ -157,15 +154,13 @@ namespace _Core.UI.RadialMenu
             base.OnPointerExit(eventData);
             _onPointerExit?.Invoke();
 
-            Debug.Log($"[RadialMenuSectorView] PointerExit: {name}, Index={_index}, " +
-                      $"Data={(Data == null ? "<null>" : $"'{Data.Title}'")}, " +
-                      $"Menu={(_menu ? _menu.name : "<missing>")}, SelectedIndex={(_menu ? _menu.SelectedIndex : -999)}", this);
+            
 
             if (_menu)
             {
                 if (_menu.SelectedIndex == _index)
                 {
-                    Debug.Log($"[RadialMenuSectorView] Clearing menu selection from sector {name} (index {_index}).", this);
+                    
                     _menu.ClearSelection();
                 }
             }
@@ -222,9 +217,9 @@ namespace _Core.UI.RadialMenu
 
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
-            // Preserve Unity's Disabled, Pressed and Highlighted states.
-            // A logically selected sector uses the built-in Selected ColorBlock state
-            // whenever Selectable would otherwise display its Normal state.
+            
+            
+            
             if (IsSelected && state == SelectionState.Normal && IsInteractable())
                 state = SelectionState.Selected;
 
