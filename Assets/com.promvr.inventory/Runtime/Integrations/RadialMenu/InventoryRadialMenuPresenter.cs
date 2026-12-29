@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using _Core.UI.RadialMenu;
 using UnityEngine;
@@ -23,6 +24,12 @@ namespace _Core.Inventory.Integrations
 
         private bool _previousCloseOnSelection;
 
+        /// <summary>The item currently hovered in the radial menu, or null when no valid sector is selected.</summary>
+        public RadialMenuItemData HoveredItem { get; private set; }
+
+        /// <summary>Raised when the hovered item changes. Receives null when selection is cleared.</summary>
+        public event Action<RadialMenuItemData> ItemHovered;
+
         private void OnEnable()
         {
             if (_inventory)
@@ -32,6 +39,7 @@ namespace _Core.Inventory.Integrations
             {
                 _previousCloseOnSelection = _radialMenu.CloseOnSelection;
                 _radialMenu.CloseOnSelection = false;
+                _radialMenu.SelectionChanged += HandleSelectionChanged;
                 _radialMenu.ItemSelected += HandleItemSelected;
             }
 
@@ -45,6 +53,7 @@ namespace _Core.Inventory.Integrations
 
             if (_radialMenu)
             {
+                _radialMenu.SelectionChanged -= HandleSelectionChanged;
                 _radialMenu.ItemSelected -= HandleItemSelected;
                 _radialMenu.CloseOnSelection = _previousCloseOnSelection;
             }
@@ -90,6 +99,7 @@ namespace _Core.Inventory.Integrations
 
             _menuItems.Clear();
             _stacksByMenuItem.Clear();
+            HoveredItem = null;
 
             int sectorCount = sectors.Count;
             int stackIndex = 0;
@@ -143,6 +153,17 @@ namespace _Core.Inventory.Integrations
         private void HandleInventoryChanged()
         {
             Refresh();
+        }
+
+        private void HandleSelectionChanged(int sectorIndex)
+        {
+            RadialMenuItemData menuItem = _radialMenu.GetItem(sectorIndex);
+
+            if (menuItem != null && !_stacksByMenuItem.ContainsKey(menuItem))
+                menuItem = null;
+
+            HoveredItem = menuItem;
+            ItemHovered?.Invoke(HoveredItem);
         }
 
         private void HandleItemSelected(RadialMenuItemData menuItem)
