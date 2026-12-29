@@ -4,9 +4,8 @@ using UnityEngine;
 
 namespace _Core.Inventory
 {
-    
-    
-    
+
+    /// <summary>Stores inventory stacks and coordinates item storage and retrieval.</summary>
     public sealed class InventoryService : MonoBehaviour
     {
         [SerializeField] private MonoBehaviour _rigAdapterComponent;
@@ -17,13 +16,20 @@ namespace _Core.Inventory
         private IInventoryRigAdapter _rigAdapter;
         private bool _isBusy;
 
+        /// <summary>Raised after an item has been successfully stored.</summary>
         public event Action<InventoryItem> OnItemAdded;
+        /// <summary>Raised after an item has been successfully retrieved from the inventory.</summary>
         public event Action<InventoryItem> OnItemRemoved;
+        /// <summary>Raised whenever the inventory contents change.</summary>
         public event Action OnChanged;
 
+        /// <summary>Gets the current inventory stacks in display order.</summary>
         public IReadOnlyList<InventoryStack> Items => _stacks;
+        /// <summary>Gets the maximum number of stacks the inventory can contain.</summary>
         public int Capacity => Mathf.Max(0, _capacity);
+        /// <summary>Gets the number of additional stacks that can be stored.</summary>
         public int RemainingSlots => Mathf.Max(0, Capacity - _stacks.Count);
+        /// <summary>Gets whether at least one stack slot is available.</summary>
         public bool HasFreeSlots => RemainingSlots > 0;
 
         private void Awake()
@@ -32,12 +38,18 @@ namespace _Core.Inventory
 
         }
 
+        /// <summary>Checks whether the inventory contains at least one unit with the specified item ID.</summary>
+        /// <param name="itemId">The item identifier to search for.</param>
+        /// <returns><see langword="true"/> when a matching non-empty stack exists.</returns>
         public bool HasItem(string itemId)
         {
             return !string.IsNullOrWhiteSpace(itemId) &&
                    _stacks.Exists(stack => stack != null && stack.Count > 0 && stack.ItemId == itemId);
         }
 
+        /// <summary>Gets the total number of units with the specified item ID across all stacks.</summary>
+        /// <param name="itemId">The item identifier to count.</param>
+        /// <returns>The total number of matching units, or zero for an empty identifier.</returns>
         public int GetItemCount(string itemId)
         {
             if (string.IsNullOrWhiteSpace(itemId))
@@ -51,6 +63,9 @@ namespace _Core.Inventory
             return count;
         }
 
+        /// <summary>Checks whether the specified item and its full amount fit in the inventory.</summary>
+        /// <param name="item">The item to validate.</param>
+        /// <returns><see langword="true"/> when all units can be stored without exceeding capacity.</returns>
         public bool CanStoreItem(InventoryItem item)
         {
             if (!item || string.IsNullOrWhiteSpace(item.ItemId) || ContainsTemplate(item))
@@ -71,12 +86,19 @@ namespace _Core.Inventory
             return _stacks.Count + requiredSlots <= Capacity;
         }
 
+        /// <summary>Gets the inventory item currently held by the specified hand through the rig adapter.</summary>
+        /// <param name="hand">The hand to inspect.</param>
+        /// <param name="item">Receives the held item, or <see langword="null"/> when no item is available.</param>
+        /// <returns><see langword="true"/> when the rig adapter reports an inventory item.</returns>
         public bool TryGetHeldItem(InventoryHand hand, out InventoryItem item)
         {
             item = null;
             return _rigAdapter != null && _rigAdapter.TryGetHeldItem(hand, out item);
         }
 
+        /// <summary>Attempts to store the item currently held by the specified hand.</summary>
+        /// <param name="hand">The hand whose held item should be stored.</param>
+        /// <returns><see langword="true"/> when the item was released and stored.</returns>
         public bool TryStoreHeldItem(InventoryHand hand)
         {
             if (_isBusy || _rigAdapter == null ||
@@ -94,6 +116,9 @@ namespace _Core.Inventory
             }
         }
 
+        /// <summary>Attempts to store the specified item after locating and releasing the hand that holds it.</summary>
+        /// <param name="item">The held item to store.</param>
+        /// <returns><see langword="true"/> when the item was released and stored.</returns>
         public bool TryStoreItem(InventoryItem item)
         {
             if (_isBusy || _rigAdapter == null || !CanStoreItem(item))
@@ -121,9 +146,9 @@ namespace _Core.Inventory
             }
         }
 
-        
-        
-        
+        /// <summary>Stores an item from the world without using the rig adapter.</summary>
+        /// <param name="item">The world item to store.</param>
+        /// <returns><see langword="true"/> when the item was stored.</returns>
         public bool TryStoreWorldItem(InventoryItem item)
         {
             if (_isBusy || !CanStoreItem(item))
@@ -140,6 +165,9 @@ namespace _Core.Inventory
             }
         }
 
+        /// <summary>Attempts to retrieve one unit from a stack into the preferred available hand.</summary>
+        /// <param name="stack">The stack from which one unit should be retrieved.</param>
+        /// <returns><see langword="true"/> when the item was successfully grabbed and removed from the stack.</returns>
         public bool TryRetrieveItem(InventoryStack stack)
         {
             if (_isBusy || _rigAdapter == null || stack == null || !_stacks.Contains(stack) ||
