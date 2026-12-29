@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using TMPro;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -24,6 +25,7 @@ namespace _Core.UI.RadialMenu
         [SerializeField] private RectTransform _menuRect;
         [SerializeField] private RadialMenuSectorView _sectorPrefab;
         [SerializeField] private List<RadialMenuSectorView> _sectorViews = new List<RadialMenuSectorView>();
+        [SerializeField] private TMP_Text _selectedItemTitle;
 
         [Header("Items")]
         [SerializeField] private List<RadialMenuItemData> _items = new List<RadialMenuItemData>();
@@ -487,6 +489,7 @@ namespace _Core.UI.RadialMenu
                     _sectorViews[i].SetSelected(i == _selectedIndex);
             }
 
+            UpdateSelectedItemTitle();
             SelectionChanged?.Invoke(_selectedIndex);
             _onSelectionChanged?.Invoke(_selectedIndex);
         }
@@ -504,8 +507,15 @@ namespace _Core.UI.RadialMenu
                     _sectorViews[i].SetSelected(false);
             }
 
+            UpdateSelectedItemTitle();
             SelectionChanged?.Invoke(-1);
             _onSelectionChanged?.Invoke(-1);
+        }
+
+        private void UpdateSelectedItemTitle()
+        {
+            if (_selectedItemTitle)
+                _selectedItemTitle.text = SelectedItem != null ? SelectedItem.Title : string.Empty;
         }
     }
 }
