@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace _Core.Inventory
 {
-    /// <summary>
-    /// Stores InventoryItem objects that enter this trigger volume.
-    /// </summary>
+    
+    
+    
     [RequireComponent(typeof(Collider))]
     public sealed class InventoryStorageTrigger : MonoBehaviour
     {
