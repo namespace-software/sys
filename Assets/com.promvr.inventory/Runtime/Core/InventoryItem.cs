@@ -2,9 +2,9 @@ using UnityEngine;
 
 namespace _Core.Inventory
 {
-    /// <summary>
-    /// Marks a GameObject as an inventory item and provides inline or shared item data.
-    /// </summary>
+    
+    
+    
     public sealed class InventoryItem : MonoBehaviour
     {
         [Header("Data Source")]
