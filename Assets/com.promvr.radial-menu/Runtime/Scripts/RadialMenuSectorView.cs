@@ -133,8 +133,16 @@ namespace _Core.UI.RadialMenu
         {
             base.OnPointerEnter(eventData);
 
+            Debug.Log($"[RadialMenuSectorView] PointerEnter: {name}, Index={_index}, " +
+                      $"Interactable={IsInteractable()}, Data={(Data == null ? "<null>" : $"'{Data.Title}'")}, " +
+                      $"Menu={(_menu ? _menu.name : "<missing>")}, SelectedIndex={(_menu ? _menu.SelectedIndex : -999)}", this);
+
             if (!IsInteractable() || Data == null)
+            {
+                Debug.LogWarning($"[RadialMenuSectorView] PointerEnter ignored: {name}. " +
+                                 $"Interactable={IsInteractable()}, DataNull={Data == null}", this);
                 return;
+            }
 
             _onPointerEnter?.Invoke();
 
@@ -149,10 +157,17 @@ namespace _Core.UI.RadialMenu
             base.OnPointerExit(eventData);
             _onPointerExit?.Invoke();
 
+            Debug.Log($"[RadialMenuSectorView] PointerExit: {name}, Index={_index}, " +
+                      $"Data={(Data == null ? "<null>" : $"'{Data.Title}'")}, " +
+                      $"Menu={(_menu ? _menu.name : "<missing>")}, SelectedIndex={(_menu ? _menu.SelectedIndex : -999)}", this);
+
             if (_menu)
             {
                 if (_menu.SelectedIndex == _index)
+                {
+                    Debug.Log($"[RadialMenuSectorView] Clearing menu selection from sector {name} (index {_index}).", this);
                     _menu.ClearSelection();
+                }
             }
             else
             {
