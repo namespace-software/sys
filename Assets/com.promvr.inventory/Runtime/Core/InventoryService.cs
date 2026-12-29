@@ -4,9 +4,9 @@ using UnityEngine;
 
 namespace _Core.Inventory
 {
-    /// <summary>
-    /// Stores item stacks and coordinates physical item retrieval through a rig adapter.
-    /// </summary>
+    
+    
+    
     public sealed class InventoryService : MonoBehaviour
     {
         [SerializeField] private MonoBehaviour _rigAdapterComponent;
@@ -30,7 +30,7 @@ namespace _Core.Inventory
         {
             _rigAdapter = _rigAdapterComponent as IInventoryRigAdapter;
             if (_rigAdapter == null)
-                Debug.LogError("Inventory rig adapter is missing or does not implement IInventoryRigAdapter.", this);
+                
         }
 
         public bool HasItem(string itemId)
@@ -122,9 +122,9 @@ namespace _Core.Inventory
             }
         }
 
-        /// <summary>
-        /// Stores an item that has entered a storage area without requiring it to be held by the rig.
-        /// </summary>
+        
+        
+        
         public bool TryStoreWorldItem(InventoryItem item)
         {
             if (_isBusy || !CanStoreItem(item))
