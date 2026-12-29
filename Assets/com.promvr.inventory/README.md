@@ -8,6 +8,7 @@
 - Объединение предметов в стеки с настраиваемым максимальным размером.
 - Данные предмета через inline-поля или общий `InventoryItemDefinition`.
 - Добавление предмета из руки и извлечение одной единицы из стека.
+- Автоматическое помещение физических предметов в инвентарь при попадании в триггер.
 - Выбор предпочтительной руки и автоматическое использование второй свободной руки.
 - События изменения инвентаря, добавления и извлечения предметов.
 - UI с заранее размещёнными слотами или генерацией слотов из префаба.
@@ -53,6 +54,20 @@ https://github.com/namespace-software/sys.git?path=/Assets/com.promvr.inventory#
 
 В Package Manager доступен sample **Basic Inventory** с префабом слота и примером `InventoryItemDefinition`.
 
+## Помещение предметов через триггер
+
+Добавьте `InventoryStorageTrigger` на объект с Collider и включите у Collider параметр **Is Trigger**. Назначьте в компоненте ссылку на `InventoryService`.
+
+Когда объект с компонентом `InventoryItem` входит в область триггера, система пытается сохранить его в инвентаре. Компонент предмета может находиться на самом объекте коллайдера или на одном из его родителей.
+
+- Если в инвентаре уже есть стек с таким же `Item Id`, предмет добавляется в этот стек.
+- Если подходящего стека нет, создаётся новый.
+- После успешного сохранения объект деактивируется или уничтожается, если его данные добавлены в существующий стек.
+- Если вместимости недостаточно или предмет некорректен, он остаётся в сцене.
+- Для физического взаимодействия хотя бы один из объектов столкновения должен иметь Rigidbody.
+
+Этот триггер предназначен для помещения предметов в инвентарь из мира. Для сохранения предмета, удерживаемого в руке, используйте `TryStoreHeldItem` или `TryStoreItem`.
+
 ## Архитектура
 
 ### Core
@@ -63,6 +78,7 @@ https://github.com/namespace-software/sys.git?path=/Assets/com.promvr.inventory#
 - **InventoryStack** — стек предметов внутри инвентаря.
 - **InventoryHand** — идентификатор левой или правой руки.
 - **IInventoryRigAdapter** — интерфейс операций с руками и захватом предметов.
+- **InventoryStorageTrigger** — сохраняет предметы, попадающие в триггерную область.
 
 ### UI
 
@@ -77,27 +93,17 @@ https://github.com/namespace-software/sys.git?path=/Assets/com.promvr.inventory#
 
 - **HurricaneVR/HVRInventoryRigAdapter.cs** — адаптер для HVRHandGrabber.
 - **ScenarioSystem/InventoryCondition.cs** — условие сценария, ожидающее предмет с заданным ID.
-- **RadialMenu/InventoryRadialMenuPresenter.cs** — связывает инвентарь с PromVR Radial Menu: отображает стеки с иконками и количеством, извлекает один предмет при выборе пункта.
+- **RadialMenu/InventoryRadialMenuPresenter.cs** — связывает инвентарь с PromVR Radial Menu.
 
-Для использования интеграции скопируйте нужный исходник из `Runtime/Integrations~` в обычную Runtime-папку проекта после установки соответствующих зависимостей. Для HVR нужен namespace HurricaneVR; для Scenario System — Odin Inspector и исходники Scenario System. Для Radial Menu установите пакет PromVR Radial Menu и убедитесь, что его namespace — `_Core.UI.RadialMenu`.
-
-#### Подключение Radial Menu
-
-1. Установите и настройте PromVR Radial Menu.
-2. Добавьте `InventoryRadialMenuPresenter` на объект сцены.
-3. Назначьте ссылки на `InventoryService` и `RadialMenu`.
-4. Вызывайте `Open()` или `Toggle()` у presenter из вашего input-контроллера.
-
-Presenter автоматически подписывается на `InventoryService.OnChanged` и обновляет пункты меню. Название пункта содержит количество, если максимальный размер стека больше одного. При выборе пункта извлекается одна единица из соответствующего стека. Меню закрывается только после успешного извлечения, если включён параметр **Close After Successful Retrieval**.
+Для использования интеграций скопируйте нужные исходники из `Runtime/Integrations~` в обычную Runtime-папку проекта после установки соответствующих зависимостей.
 
 ## Работа с предметами
 
 У каждого предмета должен быть уникальный `Item Id`. Предметы с одинаковым ID могут объединяться в один стек.
 
-Данные можно хранить непосредственно на `InventoryItem` или вынести в `InventoryItemDefinition`, если несколько префабов используют общие параметры.
-
 - `TryStoreHeldItem(InventoryHand hand)` — сохранить предмет из указанной руки.
 - `TryStoreItem(InventoryItem item)` — сохранить конкретный удерживаемый предмет.
+- `TryStoreWorldItem(InventoryItem item)` — сохранить предмет из мира без обращения к VR-адаптеру.
 - `CanStoreItem(InventoryItem item)` — проверить возможность хранения.
 - `TryRetrieveItem(InventoryStack stack)` — извлечь одну единицу из стека.
 
@@ -109,7 +115,7 @@ Presenter автоматически подписывается на `InventoryS
 
 Свойства: `Items`, `Capacity`, `RemainingSlots`, `HasFreeSlots`.
 
-Методы: `HasItem`, `GetItemCount`, `CanStoreItem`, `TryGetHeldItem`, `TryStoreHeldItem`, `TryStoreItem`, `TryRetrieveItem`.
+Методы: `HasItem`, `GetItemCount`, `CanStoreItem`, `TryGetHeldItem`, `TryStoreHeldItem`, `TryStoreItem`, `TryStoreWorldItem`, `TryRetrieveItem`.
 
 События: `OnItemAdded`, `OnItemRemoved`, `OnChanged`.
 
@@ -129,15 +135,11 @@ com.promvr.inventory/
 │   ├── Core/
 │   ├── UI/
 │   ├── InventoryTrigger.cs
+│   ├── InventoryStorageTrigger.cs
 │   └── Integrations~/
-│       ├── HurricaneVR/
-│       ├── RadialMenu/
-│       └── ScenarioSystem/
 ├── Samples~/
 │   └── Basic Inventory/
 ├── package.json
 ├── README.md
 └── CHANGELOG.md
 ```
-
-Пакет отвечает за хранение, стеки и базовое UI. Физический захват зависит от реализации `IInventoryRigAdapter`; ядро не управляет конкретными контроллерами, жестами или визуальным оформлением UI.

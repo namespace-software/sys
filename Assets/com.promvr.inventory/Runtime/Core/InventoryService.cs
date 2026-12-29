@@ -122,6 +122,25 @@ namespace _Core.Inventory
             }
         }
 
+        /// <summary>
+        /// Stores an item that has entered a storage area without requiring it to be held by the rig.
+        /// </summary>
+        public bool TryStoreWorldItem(InventoryItem item)
+        {
+            if (_isBusy || !CanStoreItem(item))
+                return false;
+
+            _isBusy = true;
+            try
+            {
+                return StoreReleasedItem(item);
+            }
+            finally
+            {
+                _isBusy = false;
+            }
+        }
+
         public bool TryRetrieveItem(InventoryStack stack)
         {
             if (_isBusy || _rigAdapter == null || stack == null || !_stacks.Contains(stack) ||
