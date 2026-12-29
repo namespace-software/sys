@@ -6,10 +6,10 @@ using UnityEngine;
 
 namespace _Core.Inventory.Integrations.HurricaneVR
 {
-    /// <summary>
-    /// Bridges the inventory core to Hurricane VR hand grabbers.
-    /// Assign the left and right HVRHandGrabber references in the Inspector.
-    /// </summary>
+    
+    
+    
+    
     public sealed class HVRInventoryRigAdapter : MonoBehaviour, IInventoryRigAdapter
     {
         [SerializeField] private HVRHandGrabber _leftHand;
@@ -63,15 +63,15 @@ namespace _Core.Inventory.Integrations.HurricaneVR
 
             if (grabPoint)
             {
-                // HVR aligns the selected grab point with the hand before starting the grab.
-                // Toggle keeps the item held even though the controller grip is not pressed
-                // while the inventory UI action is being performed.
+                
+                
+                
                 grabber.Grab(grabbable, HVRGrabTrigger.Toggle, grabPoint);
             }
             else
             {
-                // Items without authored grab points use HVR's dynamic/offset grab.
-                // Move the item to the palm first so it does not remain at its stored world position.
+                
+                
                 Transform itemTransform = grabbable.MainTransform;
                 itemTransform.SetPositionAndRotation(grabber.Palm.position, grabber.transform.rotation);
 
@@ -81,8 +81,8 @@ namespace _Core.Inventory.Integrations.HurricaneVR
                     grabbable.Rigidbody.angularVelocity = Vector3.zero;
                 }
 
-                // Temporarily use Toggle so HVR does not immediately release the programmatic grab
-                // when the user is not physically holding the grip button.
+                
+                
                 HVRGrabTrigger previousTrigger = grabber.GrabTrigger;
                 grabber.GrabTrigger = HVRGrabTrigger.Toggle;
 
