@@ -47,13 +47,13 @@ namespace _Core.UI.RadialMenu
         private readonly List<RadialMenuSectorView> _generatedSectorViews = new List<RadialMenuSectorView>();
         private Transform _generatedContainer;
         private int _selectedIndex = -1;
+        private RadialMenuItemData _selectedItem;
 
         public int SelectedIndex => _selectedIndex;
         public bool IsOpen => _menuRect && _menuRect.gameObject.activeSelf;
         public IReadOnlyList<RadialMenuItemData> Items => _items;
         public IReadOnlyList<RadialMenuSectorView> SectorViews => _sectorViews;
-        public RadialMenuItemData SelectedItem =>
-            _selectedIndex >= 0 && _selectedIndex < _items.Count ? _items[_selectedIndex] : null;
+        public RadialMenuItemData SelectedItem => _selectedItem;
 
         public bool CloseOnSelection
         {
@@ -101,6 +101,7 @@ namespace _Core.UI.RadialMenu
         public RadialMenuItemSelectedEvent OnItemSelected => _onItemSelected;
 
         public event Action<int> SelectionChanged;
+        public event Action<RadialMenuItemData> SelectedItemChanged;
         public event Action<RadialMenuItemData> ItemSelected;
 
         private void Awake()
@@ -480,6 +481,7 @@ namespace _Core.UI.RadialMenu
                 return;
 
             _selectedIndex = index;
+            _selectedItem = GetItem(index);
 
             for (int i = 0; i < _sectorViews.Count; i++)
             {
@@ -488,6 +490,7 @@ namespace _Core.UI.RadialMenu
             }
 
             SelectionChanged?.Invoke(_selectedIndex);
+            SelectedItemChanged?.Invoke(_selectedItem);
             _onSelectionChanged?.Invoke(_selectedIndex);
         }
 
@@ -497,6 +500,7 @@ namespace _Core.UI.RadialMenu
                 return;
 
             _selectedIndex = -1;
+            _selectedItem = null;
 
             for (int i = 0; i < _sectorViews.Count; i++)
             {
@@ -505,6 +509,7 @@ namespace _Core.UI.RadialMenu
             }
 
             SelectionChanged?.Invoke(-1);
+            SelectedItemChanged?.Invoke(null);
             _onSelectionChanged?.Invoke(-1);
         }
     }
